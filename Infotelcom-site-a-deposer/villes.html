@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Où nous trouver — INFOTELCOM</title>
+<meta name="description" content="INFOTELCOM est en ligne, avec une base principale à Brazzaville et une présence à Pointe-Noire, Dolisie, Owando et en France.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/villes.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Où nous trouver — INFOTELCOM"><meta property="og:description" content="En ligne, base à Brazzaville, présence à Pointe-Noire, Dolisie, Owando et en France."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/villes.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Où nous trouver — INFOTELCOM"><meta name="twitter:description" content="En ligne, base à Brazzaville, présence à Pointe-Noire, Dolisie, Owando et en France."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Présence</span><h1>Partout <span class="gt">où vous êtes</span></h1><p>INFOTELCOM travaille en ligne. Notre base principale est à Brazzaville, et nous sommes présents dans plusieurs villes.</p></section>
+  <div class="chips" id="chips"></div>
+  <div class="panel" id="city" style="margin-bottom:3rem"></div>
+</main>
+<div id="it-footer"></div>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('villes.html');const {$,$$,esc}=IT;
+const V=[['Brazzaville','Base principale','🏛️','Notre base principale : pilotage, développement et accompagnement des clients du Congo-Brazzaville.'],['Pointe-Noire','Présence','🌊','Capitale économique : entreprises, services numériques et formations.'],['Dolisie','Présence','🌿','Accompagnement des structures et des talents du Niari.'],['Owando','Présence','🌳','Présence dans la Cuvette pour rapprocher le numérique des organisations locales.'],['France','Présence','🇫🇷','Relais en France : contact WhatsApp international, projets à distance et partenariats.'],['En ligne','Partout','💻','Réunions, formations, démonstrations et support à distance, où que vous soyez.']];
+let cur='Brazzaville';
+function draw(){$('#chips').innerHTML=V.map(v=>'<button type="button" class="chip" aria-pressed="'+(v[0]===cur)+'" data-c="'+esc(v[0])+'">'+esc(v[0])+'</button>').join('');
+  const v=V.find(x=>x[0]===cur);$('#city').innerHTML='<div style="font-size:2.4rem">'+v[2]+'</div><h2 style="margin:.4rem 0">'+esc(v[0])+' <span class="pill">'+esc(v[1])+'</span></h2><p style="color:var(--txt2);max-width:640px">'+esc(v[3])+'</p><p style="margin-top:1rem"><a class="btn btn-wa" href="'+IT.waLink('Bonjour INFOTELCOM, je suis à '+v[0]+'. ')+'" target="_blank" rel="noopener noreferrer">💬 Nous écrire depuis '+esc(v[0])+'</a> <a class="btn" href="devis.html">Demander un devis</a></p>'}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cur=b.dataset.c;draw()}};draw();
+</script>
+</body>
+</html>

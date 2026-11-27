@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Challenges & statistiques · INFOTELCOM</title>
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.6rem 0}
+table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{padding:.6rem .7rem;border-bottom:1px solid var(--border2);text-align:left;vertical-align:top}th{color:var(--txt3);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.tw{overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.s{font-size:.68rem;font-weight:800;padding:.2rem .55rem;border-radius:6px;text-transform:uppercase}.s.pending,.s.draft{background:rgba(250,204,21,.18);color:#ca8a04}.s.approved,.s.published{background:rgba(34,197,94,.16);color:var(--ok)}.s.rejected{background:rgba(239,68,68,.14);color:var(--err)}
+.sm{padding:.35rem .7rem;font-size:.76rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem}.kpi{padding:1.1rem;border-radius:18px;border:1px solid var(--border);background:var(--card)}.kpi b{display:block;font-size:1.8rem}.kpi span{font-size:.78rem;color:var(--txt3)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding:1rem;border:1px solid var(--border);border-radius:16px;background:var(--card)}.bars i{flex:1;background:linear-gradient(180deg,var(--cyan),var(--blue));border-radius:6px 6px 0 0;min-height:2px;position:relative}.bars i::after{content:attr(data-v);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.65rem;font-style:normal;color:var(--txt3)}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:1.2rem}.lst{padding:1rem 1.2rem;border-radius:16px;border:1px solid var(--border);background:var(--card)}.lst h4{margin-bottom:.6rem;font-size:.9rem}.lst div{display:flex;justify-content:space-between;font-size:.84rem;padding:.25rem 0;color:var(--txt2)}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero" style="padding-bottom:0"><span class="tag">Administration</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Challenges &amp; <span class="gt">statistiques</span></h1></section>
+  <div id="gate" class="panel" style="max-width:520px;margin:2rem auto;text-align:center">Vérification de l'accès…</div>
+  <div id="app" hidden>
+    <div class="tabs" id="tabs"><button class="chip on" data-t="ch">🏆 Challenges</button><button class="chip" data-t="en">📥 Participations</button><button class="chip" data-t="pay">💳 Paiements</button><button class="chip" data-t="st">📈 Statistiques</button></div>
+
+    <section id="t-ch">
+      <div class="panel"><h3 id="fT" style="margin-bottom:1rem">Nouveau challenge</h3>
+        <form id="fCh"><input type="hidden" id="cId">
+          <div class="frow2"><div class="frow"><label>Type *</label><select id="cType"><option value="site">🌐 Projet web</option><option value="game">🎮 Jeu</option><option value="ctf">🚩 CTF</option></select></div><div class="frow"><label>Statut *</label><select id="cStatus"><option value="draft">Brouillon (invisible)</option><option value="published">Publié</option></select></div></div>
+          <div class="frow"><label>Titre *</label><input id="cTitle" maxlength="140"></div>
+          <div class="frow"><label>Description / thème</label><textarea id="cDesc"></textarea></div>
+          <div class="frow"><label>Règlement</label><textarea id="cRules"></textarea></div>
+          <div class="frow2"><div class="frow"><label>Niveau</label><input id="cLevel" placeholder="Tous niveaux"></div><div class="frow"><label>Récompense</label><input id="cPrize" placeholder="Ex. certificat + prix"></div></div>
+          <div class="frow2"><div class="frow"><label>Début *</label><input id="cStart" type="datetime-local"></div><div class="frow"><label>Date limite d'envoi *</label><input id="cSub" type="datetime-local"></div></div>
+          <div class="frow"><label>Fin des votes *</label><input id="cVote" type="datetime-local"></div>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn btn-p" type="submit">Enregistrer</button><button class="btn" type="button" id="cReset">Nouveau</button></div>
+          <div class="msg" id="cMsg"></div>
+        </form></div>
+      <h3 style="margin:2rem 0 .8rem">Challenges existants</h3><div class="tw"><table><thead><tr><th>Titre</th><th>Type</th><th>Dates</th><th>Statut</th><th></th></tr></thead><tbody id="cRows"></tbody></table></div>
+    </section>
+
+    <section id="t-en" hidden>
+      <div class="bar" style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem"><select id="eCh" style="width:auto;min-width:260px"></select><select id="eSt" style="width:auto"><option value="">Tous les statuts</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="rejected">Refusés</option></select><button class="btn sm" id="eCsv">⬇ Export CSV</button></div>
+      <div class="tw"><table><thead><tr><th>Projet</th><th>Auteur</th><th>Liens</th><th>Votes</th><th>Statut</th><th></th></tr></thead><tbody id="eRows"></tbody></table></div>
+      <div class="panel" style="margin-top:1.6rem"><h3 style="margin-bottom:1rem">Ajouter un projet (organisateurs)</h3>
+        <form id="fEn"><div class="frow2"><div class="frow"><label>Auteur *</label><input id="nA" value="INFOTELCOM"></div><div class="frow"><label>Équipe</label><input id="nTe"></div></div>
+          <div class="frow"><label>Titre *</label><input id="nT"></div><div class="frow"><label>Description</label><textarea id="nD"></textarea></div>
+          <div class="frow"><label>Voir</label><input id="nV" type="url"></div><div class="frow2"><div class="frow"><label>GitHub</label><input id="nG" type="url"></div><div class="frow"><label>ZIP</label><input id="nZ" type="url"></div></div>
+          <button class="btn btn-p" type="submit">Ajouter (approuvé)</button><div class="msg" id="nMsg"></div></form></div>
+    </section>
+
+    <section id="t-pay" hidden>
+      <div class="note" id="pTot"></div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0"><button class="btn" id="pRef">↻ Actualiser</button><button class="btn" id="pCsv">⬇ Export CSV</button></div>
+      <div class="tw"><table><thead><tr><th>Réf.</th><th>Client</th><th>Article</th><th>Montant</th><th>Moyen</th><th>Statut</th><th></th></tr></thead><tbody id="pRows"></tbody></table></div>
+      <h3 style="margin:1.6rem 0 .6rem">🔒 Coordonnées bancaires (privées)</h3>
+      <p class="note">Enregistrées dans la base, jamais dans le code du site. Un client ne les voit qu'après avoir passé une commande « virement ».</p>
+      <div class="frow2"><div class="frow"><label>Titulaire</label><input id="bk-h" maxlength="100" autocomplete="off"></div><div class="frow"><label>Banque</label><input id="bk-n" maxlength="100" autocomplete="off"></div></div>
+      <div class="frow2"><div class="frow"><label>IBAN</label><input id="bk-i" maxlength="40" autocomplete="off"></div><div class="frow"><label>BIC</label><input id="bk-b" maxlength="15" autocomplete="off"></div></div>
+      <button class="btn btn-p" id="bk-s">Enregistrer</button> <span id="bk-m" class="note" style="display:inline-block"></span>
+      <p class="note">Le prix des articles se modifie dans Supabase › Table Editor › <b>catalogue</b>.</p>
+    </section>
+    <section id="t-st" hidden>
+      <div class="kpis"><div class="kpi"><b id="k1">–</b><span>Visites aujourd'hui</span></div><div class="kpi"><b id="k2">–</b><span>7 derniers jours</span></div><div class="kpi"><b id="k3">–</b><span>30 derniers jours</span></div><div class="kpi"><b id="k4">–</b><span>Total (90 j)</span></div></div>
+      <h4 style="margin:.4rem 0 .6rem">Visites par jour (14 derniers jours)</h4><div class="bars" id="bars"></div>
+      <div class="cols"><div class="lst"><h4>Pages les plus vues</h4><div id="lPages"></div></div><div class="lst"><h4>Appareils</h4><div id="lDev"></div></div><div class="lst"><h4>Langues</h4><div id="lLang"></div></div><div class="lst"><h4>Origines (sites référents)</h4><div id="lRef"></div></div></div>
+      <p class="note">Statistiques sans cookie, sans adresse IP et sans identifiant : on compte uniquement des pages vues anonymes (page, appareil, langue, site d'origine).</p>
+    </section>
+  </div>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('');const {$,$$,esc,safeUrl}=IT;let CH=[];
+const loc=v=>v?new Date(v).toISOString():null;
+const toLocal=v=>{if(!v)return'';const d=new Date(v),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const fmt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const say=(el,t,k)=>{el.className='msg '+k;el.textContent=t};
+(async()=>{
+  const u=await IT.user();
+  if(!u){$('#gate').innerHTML='Connexion requise.<br><br><a class="btn btn-p" href="admin-login.html">Se connecter en administrateur</a>';return}
+  if(!await IT.isAdmin(u)){$('#gate').innerHTML='Accès réservé aux administrateurs.<br><br><a class="btn" href="index.html">Retour au site</a>';return}
+  $('#gate').hidden=true;$('#app').hidden=false;await loadCh();stats();
+  if(new URLSearchParams(location.search).get('tab')==='pay'){const b=$('[data-t=pay]');if(b)b.click()}
+})();
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$$('#tabs .chip').forEach(x=>x.classList.toggle('on',x===b));['ch','en','pay','st'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='en')loadEn();if(b.dataset.t==='pay')loadPay()};
+
+let PAY=[];const mny=n=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA';
+const ST={en_attente:'⏳ En attente',paye:'✅ Payée',refuse:'❌ Refusée',rembourse:'↩ Remboursée',annule:'Annulée'};
+async function loadPay(){
+  const r=await IT.sb.from('commandes').select('*').order('created_at',{ascending:false}).limit(500);
+  if(r.error){$('#pRows').innerHTML='<tr><td colspan="7">Table « commandes » introuvable : exécutez supabase-payments.sql.</td></tr>';return}
+  PAY=r.data||[];const ok=PAY.filter(o=>o.status==='paye');
+  $('#pTot').textContent=PAY.length+' commande(s) · '+PAY.filter(o=>o.status==='en_attente').length+' en attente · encaissé : '+mny(ok.reduce((a,o)=>a+Number(o.amount),0));
+  $('#pRows').innerHTML=PAY.map(o=>'<tr><td><b>'+esc(o.reference)+'</b><br><small>'+fmt(o.created_at)+'</small></td><td>'+esc(o.customer_name)+'<br><small>'+esc(o.customer_email)+'<br>'+esc(o.customer_phone||'')+'</small></td><td>'+esc(o.item_title)+'</td><td>'+mny(o.amount)+'</td><td>'+esc(o.method)+(o.tx_ref?'<br><small>'+esc(o.tx_ref)+'</small>':'')+'</td><td>'+(ST[o.status]||esc(o.status))+'</td><td>'+(o.status==='en_attente'?'<button class="btn" data-p="paye" data-id="'+o.id+'">Marquer payée</button> <button class="btn" data-p="refuse" data-id="'+o.id+'">Refuser</button>':'')+'</td></tr>').join('')||'<tr><td colspan="7">Aucune commande.</td></tr>';
+}
+$('#pRows').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;b.disabled=true;
+  const r=await IT.sb.from('commandes').update({status:b.dataset.p,paid_at:b.dataset.p==='paye'?new Date().toISOString():null}).eq('id',b.dataset.id);
+  if(r.error)IT.toast('Erreur : '+r.error.message);loadPay()};
+$('#pRef').onclick=loadPay;
+(async()=>{const r=await IT.sb.from('payment_settings').select('key,value');(r.data||[]).forEach(x=>{const m={bank_holder:'bk-h',bank_name:'bk-n',bank_iban:'bk-i',bank_bic:'bk-b'}[x.key];if(m)document.getElementById(m).value=x.value||''})})();
+$('#bk-s').onclick=async()=>{const rows=[['bank_holder','bk-h'],['bank_name','bk-n'],['bank_iban','bk-i'],['bank_bic','bk-b']].map(([k,i])=>({key:k,value:document.getElementById(i).value.trim().replace(k==='bank_iban'?/\s+/g:/$^/,'')}));
+  const r=await IT.sb.from('payment_settings').upsert(rows);$('#bk-m').textContent=r.error?'❌ '+r.error.message:'✅ Enregistré';};
+$('#pCsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+  const rows=[['reference','date','client','email','telephone','article','montant','moyen','transaction','statut']].concat(PAY.map(o=>[o.reference,o.created_at,o.customer_name,o.customer_email,o.customer_phone,o.item_title,o.amount,o.method,o.tx_ref,o.status]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'}));a.download='commandes.csv';a.click()};
+async function loadCh(){
+  const r=await IT.sb.from('challenges').select('*').order('starts_at',{ascending:false});
+  if(r.error){$('#cRows').innerHTML='<tr><td colspan="5">Table introuvable : exécutez d\'abord <b>supabase-challenges.sql</b> dans Supabase.</td></tr>';return}
+  CH=r.data||[];
+  $('#cRows').innerHTML=CH.map(c=>'<tr><td><b>'+esc(c.title)+'</b></td><td>'+esc(c.type)+'</td><td>'+fmt(c.starts_at)+'<br>→ envois '+fmt(c.submit_until)+'<br>→ votes '+fmt(c.vote_until)+'</td><td><span class="s '+c.status+'">'+c.status+'</span></td><td style="white-space:nowrap"><button class="btn sm" data-e="'+c.id+'">Modifier</button> <button class="btn sm" data-d="'+c.id+'">Supprimer</button></td></tr>').join('')||'<tr><td colspan="5">Aucun challenge.</td></tr>';
+  $('#eCh').innerHTML=CH.map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join('');
+}
+$('#cRows').onclick=async e=>{
+  const ed=e.target.closest('[data-e]'),de=e.target.closest('[data-d]');
+  if(ed){const c=CH.find(x=>x.id===ed.dataset.e);$('#fT').textContent='Modifier le challenge';$('#cId').value=c.id;$('#cType').value=c.type;$('#cStatus').value=c.status;$('#cTitle').value=c.title;$('#cDesc').value=c.description||'';$('#cRules').value=c.rules||'';$('#cLevel').value=c.level||'';$('#cPrize').value=c.prize||'';$('#cStart').value=toLocal(c.starts_at);$('#cSub').value=toLocal(c.submit_until);$('#cVote').value=toLocal(c.vote_until);scrollTo({top:0,behavior:'smooth'})}
+  if(de&&confirm('Supprimer ce challenge et tous ses projets ?')){await IT.sb.from('challenges').delete().eq('id',de.dataset.d);loadCh()}
+};
+$('#cReset').onclick=()=>{$('#fCh').reset();$('#cId').value='';$('#fT').textContent='Nouveau challenge'};
+$('#fCh').onsubmit=async e=>{e.preventDefault();const m=$('#cMsg');
+  const o={type:$('#cType').value,status:$('#cStatus').value,title:$('#cTitle').value.trim(),description:$('#cDesc').value.trim()||null,rules:$('#cRules').value.trim()||null,level:$('#cLevel').value.trim()||null,prize:$('#cPrize').value.trim()||null,starts_at:loc($('#cStart').value),submit_until:loc($('#cSub').value),vote_until:loc($('#cVote').value)};
+  if(!o.title||!o.starts_at||!o.submit_until||!o.vote_until){say(m,'Titre et les 3 dates sont obligatoires.','err');return}
+  if(o.submit_until<o.starts_at||o.vote_until<o.submit_until){say(m,'Ordre des dates : début ≤ envois ≤ votes.','err');return}
+  const id=$('#cId').value,r=id?await IT.sb.from('challenges').update(o).eq('id',id):await IT.sb.from('challenges').insert(o);
+  if(r.error){say(m,'Erreur : '+r.error.message,'err');return}say(m,'✅ Enregistré.','ok');$('#cReset').click();loadCh()};
+/* participations */
+let EN=[];
+async function loadEn(){
+  const id=$('#eCh').value;if(!id){$('#eRows').innerHTML='<tr><td colspan="6">Créez d\'abord un challenge.</td></tr>';return}
+  const r=await IT.sb.from('challenge_entries').select('*').eq('challenge_id',id).order('created_at',{ascending:false});
+  EN=r.data||[];const v=await IT.sb.from('entry_vote_counts').select('*');const cnt={};(v.data||[]).forEach(x=>cnt[x.entry_id]=x.votes);EN.forEach(e=>e.votes=cnt[e.id]||0);renderEn();
+}
+function renderEn(){
+  const f=$('#eSt').value,l=EN.filter(e=>!f||e.status===f);
+  const L=(u,t)=>safeUrl(u)?'<a href="'+esc(safeUrl(u))+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">'+t+'</a> ':'';
+  $('#eRows').innerHTML=l.map(e=>'<tr><td><b>'+esc(e.title)+'</b><br><small style="color:var(--txt3)">'+esc((e.description||'').slice(0,80))+'</small></td><td>'+esc(e.author_name)+(e.team?'<br><small>'+esc(e.team)+'</small>':'')+'</td><td>'+L(e.view_url,'Voir')+L(e.github_url,'GitHub')+L(e.zip_url,'ZIP')+'</td><td>'+e.votes+'</td><td><span class="s '+e.status+'">'+e.status+'</span></td><td style="white-space:nowrap"><button class="btn sm" data-s="approved" data-i="'+e.id+'">Approuver</button> <button class="btn sm" data-s="rejected" data-i="'+e.id+'">Refuser</button> <button class="btn sm" data-x="'+e.id+'">Supprimer</button></td></tr>').join('')||'<tr><td colspan="6">Aucun projet.</td></tr>';
+}
+$('#eCh').onchange=loadEn;$('#eSt').onchange=renderEn;
+$('#eRows').onclick=async e=>{const s=e.target.closest('[data-s]'),x=e.target.closest('[data-x]');
+  if(s){await IT.sb.from('challenge_entries').update({status:s.dataset.s}).eq('id',s.dataset.i);loadEn()}
+  if(x&&confirm('Supprimer ce projet ?')){await IT.sb.from('challenge_entries').delete().eq('id',x.dataset.x);loadEn()}};
+$('#eCsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Projet','Auteur','Équipe','Voir','GitHub','ZIP','Votes','Statut','Date'].map(q).join(',')].concat(EN.map(e=>[e.title,e.author_name,e.team,e.view_url,e.github_url,e.zip_url,e.votes,e.status,e.created_at].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download='participations.csv';a.click()};
+$('#fEn').onsubmit=async e=>{e.preventDefault();const m=$('#nMsg'),id=$('#eCh').value;if(!id||!$('#nA').value.trim()||!$('#nT').value.trim()){say(m,'Challenge, auteur et titre requis.','err');return}
+  const r=await IT.sb.from('challenge_entries').insert({challenge_id:id,author_name:$('#nA').value.trim(),team:$('#nTe').value.trim()||null,title:$('#nT').value.trim(),description:$('#nD').value.trim()||null,view_url:safeUrl($('#nV').value)||null,github_url:safeUrl($('#nG').value)||null,zip_url:safeUrl($('#nZ').value)||null,status:'approved'});
+  if(r.error)say(m,'Erreur : '+r.error.message,'err');else{say(m,'✅ Ajouté.','ok');$('#fEn').reset();$('#nA').value='INFOTELCOM';loadEn()}};
+/* statistiques */
+async function stats(){
+  const since=new Date(Date.now()-90*864e5).toISOString();
+  const r=await IT.sb.from('page_views').select('path,ref,device,lang,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(20000);
+  if(r.error){$('#k1').textContent='SQL ?';return}
+  const d=r.data||[],now=Date.now(),day=864e5,key=t=>new Date(t).toLocaleDateString('fr-CA');
+  const today=key(now);$('#k1').textContent=d.filter(x=>key(x.created_at)===today).length;$('#k2').textContent=d.filter(x=>now-new Date(x.created_at)<7*day).length;$('#k3').textContent=d.filter(x=>now-new Date(x.created_at)<30*day).length;$('#k4').textContent=d.length;
+  const days=[];for(let i=13;i>=0;i--)days.push(key(now-i*day));const by={};d.forEach(x=>{const k=key(x.created_at);by[k]=(by[k]||0)+1});const mx=Math.max(1,...days.map(k=>by[k]||0));
+  $('#bars').innerHTML=days.map(k=>'<i style="height:'+Math.max(2,(by[k]||0)/mx*100)+'%" data-v="'+(by[k]||0)+'" title="'+k+'"></i>').join('');
+  const top=(f,el,n)=>{const c={};d.forEach(x=>{const v=f(x);if(v)c[v]=(c[v]||0)+1});$(el).innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n||6).map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+v+'</b></div>').join('')||'<div>—</div>'};
+  top(x=>x.path,'#lPages',8);top(x=>x.device,'#lDev');top(x=>x.lang,'#lLang');top(x=>x.ref,'#lRef');
+}
+</script>
+</body>
+</html>

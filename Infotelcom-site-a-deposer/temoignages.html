@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Témoignages — INFOTELCOM</title>
+<meta name="description" content="Avis des apprenants et clients d'INFOTELCOM. Chaque avis est validé avant publication.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/temoignages.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Témoignages — INFOTELCOM"><meta property="og:description" content="Les avis des apprenants et clients d'INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/temoignages.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Témoignages — INFOTELCOM"><meta name="twitter:description" content="Les avis des apprenants et clients d'INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Avis</span><h1>Ils nous font <span class="gt">confiance</span></h1><p>Laissez votre avis : il sera publié après validation par notre équipe.</p></section>
+  <div class="grid3" id="list"><div class="note">Chargement…</div></div>
+  <form class="panel narrow" id="f" novalidate style="margin:2rem auto 3rem;max-width:620px">
+    <h3 style="margin-bottom:1rem">Donner mon avis</h3>
+    <div class="frow2"><div class="frow"><label for="n">Nom *</label><input id="n" maxlength="80"></div><div class="frow"><label for="r">Qualité (apprenant, client…)</label><input id="r" maxlength="80"></div></div>
+    <div class="frow"><label for="s">Note</label><select id="s"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></div>
+    <div class="frow"><label for="m">Votre avis * (20 caractères minimum)</label><textarea id="m" rows="4" maxlength="700"></textarea></div>
+    <input type="text" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="btn btn-p" id="go" type="submit">Envoyer mon avis</button><div class="msg" id="msg"></div>
+  </form>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('temoignages.html');const {$,$$,esc}=IT;
+(async()=>{let rows=[];if(IT.sb){try{const r=await IT.sb.from('testimonials').select('name,role,rating,message,created_at').eq('status','publie').order('created_at',{ascending:false}).limit(60);rows=r.data||[]}catch(e){}}
+  $('#list').innerHTML=rows.length?rows.map(t=>'<article class="panel"><div class="stars" aria-label="'+t.rating+' sur 5">'+'★'.repeat(t.rating)+'☆'.repeat(5-t.rating)+'</div><p style="margin:.7rem 0;color:var(--txt2);font-size:.92rem">« '+esc(t.message)+' »</p><b>'+esc(t.name)+'</b>'+(t.role?'<div style="font-size:.8rem;color:var(--txt3)">'+esc(t.role)+'</div>':'')+'</article>').join(''):'<div class="note" style="grid-column:1/-1;text-align:center">Aucun avis publié pour le moment. Soyez le premier !</div>'})();
+$('#f').onsubmit=async e=>{e.preventDefault();if($('#hp').value)return;const m=$('#msg');const d={name:$('#n').value.trim(),role:$('#r').value.trim()||null,rating:+$('#s').value,message:$('#m').value.trim(),status:'en_attente'};
+  if(d.name.length<2||d.message.length<20){m.className='msg err';m.textContent='Nom et avis (20 caractères minimum) requis.';return}
+  const b=$('#go');b.disabled=true;let ok=false;if(IT.sb){try{const r=await IT.sb.from('testimonials').insert(d);ok=!r.error}catch(_){}}b.disabled=false;
+  if(ok){IT.notify('Nouvel avis à valider',d.name+' ('+d.rating+'/5) : '+d.message);m.className='msg ok';m.textContent='✅ Merci ! Votre avis sera publié après validation.';$('#f').reset();setTimeout(()=>{location.href='merci.html?t=avis'},1400)}else{m.className='msg err';m.textContent='❌ Échec de l\'envoi. Réessayez plus tard.'}};
+</script>
+</body>
+</html>

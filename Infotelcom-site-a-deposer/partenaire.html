@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devenir partenaire — INFOTELCOM</title>
+<meta name="description" content="Proposez un partenariat à INFOTELCOM : conditions, procédure et formulaire de demande.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/partenaire.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Devenir partenaire — INFOTELCOM"><meta property="og:description" content="Conditions, procédure et formulaire pour proposer un partenariat à INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/partenaire.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Devenir partenaire — INFOTELCOM"><meta name="twitter:description" content="Conditions, procédure et formulaire pour proposer un partenariat à INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Partenariats</span><h1>Devenir <span class="gt">partenaire</span></h1>
+    <p>INFOTELCOM privilégie la qualité des relations plutôt que leur nombre. Lisez nos conditions, puis envoyez votre demande.</p></section>
+  <div class="two">
+    <div class="panel"><h3>Dix conditions obligatoires</h3><ol style="margin:.8rem 0 0 1.1rem;color:var(--txt2);font-size:.9rem;line-height:1.7">
+      <li>Identité vérifiable</li><li>Représentant habilité</li><li>Transparence</li><li>Respect de nos valeurs</li><li>Confidentialité</li>
+      <li>Engagement écrit</li><li>Obligations définies</li><li>Usage de notre identité</li><li>Sécurité des données</li><li>Communication concertée</li></ol></div>
+    <div class="panel"><h3>Procédure</h3><ol class="stepsn" style="margin-top:.8rem;padding:0"><li><b>Demande</b> — présentez votre structure</li><li><b>Vérification</b> — identité et réputation</li><li><b>Discussion</b> — objectifs, rôles, durée</li><li><b>Validation</b> — décision de la direction</li><li><b>Signature</b> — protocole d'accord</li><li><b>Suivi</b> — points réguliers</li></ol></div>
+  </div>
+  <form class="panel" id="f" novalidate style="margin:1.6rem 0 3rem">
+    <h3 style="margin-bottom:1rem">Votre demande</h3>
+    <div class="frow2"><div class="frow"><label for="org">Nom de la structure *</label><input id="org" maxlength="160"></div><div class="frow"><label for="legal">Statut / forme juridique</label><input id="legal" maxlength="80" placeholder="SARL, association, ONG…"></div></div>
+    <div class="frow2"><div class="frow"><label for="reg">N° d'immatriculation</label><input id="reg" maxlength="60"></div><div class="frow"><label for="country">Pays *</label><input id="country" maxlength="60" value="Congo-Brazzaville"></div></div>
+    <div class="frow2"><div class="frow"><label for="rep">Représentant (nom) *</label><input id="rep" maxlength="100"></div><div class="frow"><label for="role">Fonction</label><input id="role" maxlength="80"></div></div>
+    <div class="frow2"><div class="frow"><label for="mail">E-mail *</label><input id="mail" type="email" maxlength="120"></div><div class="frow"><label for="tel">Téléphone / WhatsApp</label><input id="tel" type="tel" maxlength="30"></div></div>
+    <div class="frow"><label for="type">Type de collaboration *</label><select id="type"><option>Partenariat commercial</option><option>Partenariat technique</option><option>Projet pilote</option><option>Formation / ateliers</option><option>Autre</option></select></div>
+    <div class="frow"><label for="web">Site web ou réseaux</label><input id="web" maxlength="200" placeholder="https://…"></div>
+    <div class="frow"><label for="proj">Décrivez votre projet (objectifs, rôles, durée) *</label><textarea id="proj" rows="5" maxlength="1500"></textarea></div>
+    <label style="display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem"><input type="checkbox" id="ok" style="margin-top:.25rem"> J'ai lu les dix conditions et je m'engage à les respecter. Aucune collaboration n'est effective avant la signature d'un accord écrit.</label>
+    <input type="text" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="btn btn-p" id="go" type="submit" style="margin-top:1rem">Envoyer ma demande</button><div class="msg" id="msg"></div>
+  </form>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('partenaire.html');const {$,$$,esc}=IT;
+$('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg');if($('#hp').value)return;
+  const d={org_name:$('#org').value.trim(),legal_status:$('#legal').value.trim()||null,registration:$('#reg').value.trim()||null,country:$('#country').value.trim(),rep_name:$('#rep').value.trim(),rep_role:$('#role').value.trim()||null,email:$('#mail').value.trim(),phone:$('#tel').value.trim()||null,collab_type:$('#type').value,website:$('#web').value.trim()||null,project:$('#proj').value.trim(),accepted:$('#ok').checked};
+  if(d.org_name.length<2||d.rep_name.length<2||!IT.validEmail(d.email)||d.project.length<20){m.className='msg err';m.textContent='Complétez les champs obligatoires (description : 20 caractères minimum).';return}
+  if(!d.accepted){m.className='msg err';m.textContent='Vous devez accepter les conditions.';return}
+  const b=$('#go');b.disabled=true;let saved=false;
+  if(IT.sb){try{const r=await IT.sb.from('partner_requests').insert(d);saved=!r.error}catch(_){}}
+  const sent=await IT.notify('Demande de partenariat — '+d.org_name,'Structure : '+d.org_name+' ('+(d.legal_status||'—')+')\nPays : '+d.country+'\nReprésentant : '+d.rep_name+' ('+(d.rep_role||'—')+')\nE-mail : '+d.email+'\nTéléphone : '+(d.phone||'—')+'\nType : '+d.collab_type+'\nSite : '+(d.website||'—')+'\n\n'+d.project,{name:d.rep_name,email:d.email});
+  b.disabled=false;
+  if(saved||sent){m.className='msg ok';m.textContent='✅ Demande envoyée. Nous vous répondrons après vérification.';$('#f').reset();setTimeout(()=>{location.href='merci.html?t=partenaire'},1400)}
+  else{m.className='msg err';m.innerHTML='❌ Échec. <a href="'+IT.waLink('Bonjour INFOTELCOM, demande de partenariat : '+d.org_name)+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Écrire par WhatsApp</a>'}
+};
+</script>
+</body>
+</html>

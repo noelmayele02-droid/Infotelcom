@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificat INFOTELCOM — INFOTELCOM</title>
+<meta name="description" content="Consultez, vérifiez et téléchargez un certificat INFOTELCOM (PDF et badge).">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>
+.cwrap{overflow-x:auto;padding:1rem 0}
+#cert{width:1123px;height:794px;margin:0 auto;background:#fff;color:#0A1230;position:relative;font-family:Cambria,Georgia,serif;border:14px solid #0A1230;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#cert .in{position:absolute;inset:14px;border:2px solid #12B8FF;padding:34px 60px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#cert img.lg{height:64px}
+#cert .k{letter-spacing:.35em;font-size:14px;color:#0B63F6;font-weight:700;margin-top:14px;font-family:Calibri,Arial,sans-serif}
+#cert h1{font-size:54px;margin:6px 0 4px;color:#0A1230}
+#cert .s{font-size:17px;color:#5B6785;font-family:Calibri,Arial,sans-serif}
+#cert .nm{font-size:50px;font-style:italic;color:#0B63F6;margin:14px 0 6px;border-bottom:2px solid #DCE5F4;padding:0 40px 6px}
+#cert .fm{font-size:30px;font-weight:700;margin:8px 0 4px}
+#cert .meta{font-size:15px;color:#5B6785;font-family:Calibri,Arial,sans-serif}
+#cert .ft{position:absolute;left:60px;right:60px;bottom:30px;display:flex;justify-content:space-between;align-items:flex-end;font-family:Calibri,Arial,sans-serif;font-size:13px;color:#5B6785}
+#cert .sg b{display:block;color:#0A1230;font-size:16px;font-family:Cambria,Georgia,serif;border-top:1px solid #0A1230;padding-top:4px;margin-top:34px}
+#cert .bd{position:absolute;right:70px;top:150px;width:130px;height:130px}
+#cert .qr{width:90px;height:90px;background:#fff}
+.bx{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero" style="padding-bottom:.5rem"><span class="tag">Certificat</span><h1 style="font-size:clamp(1.6rem,4vw,2.4rem)">Certificat <span class="gt">INFOTELCOM</span></h1></section>
+  <div id="res"></div>
+  <div class="bx" id="bx" hidden>
+    <button class="btn btn-p" id="pdf" type="button">📄 Télécharger le PDF</button>
+    <button class="btn" id="bdg" type="button">🏅 Télécharger le badge (PNG)</button>
+    <a class="btn" id="li" target="_blank" rel="noopener noreferrer">in Ajouter à LinkedIn</a>
+    <button class="btn" id="cp" type="button">🔗 Copier le lien</button>
+  </div>
+  <div class="cwrap"><div id="holder" style="width:100%"></div></div>
+  <p class="note" style="text-align:center;margin:0 0 3rem" id="note"></p>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('certificat.html');const {$,$$,esc}=IT;
+const BADGE={bleu:['#0A1230','#0B63F6','#12B8FF'],or:['#3b2a00','#C79100','#FFD34D'],vert:['#052e1a','#0B9B55','#5EE29A'],violet:['#1e0b3d','#7C3AED','#C4B5FD']};
+const n=new URLSearchParams(location.search).get('n');let C=null;
+const base=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+function qr(t,s){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(s||4,1)}catch(e){return ''}}
+function badgeSvg(c,size){const p=BADGE[c.badge_style||'bleu']||BADGE.bleu;const id='g'+Math.random().toString(36).slice(2,6);
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="'+size+'" height="'+size+'" role="img" aria-label="Badge '+esc(c.formation_titre)+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient></defs><circle cx="100" cy="100" r="96" fill="'+p[0]+'"/><circle cx="100" cy="100" r="88" fill="none" stroke="url(#'+id+')" stroke-width="6"/><circle cx="100" cy="100" r="74" fill="url(#'+id+')"/><text x="100" y="78" text-anchor="middle" font-family="Calibri,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff" letter-spacing="3">INFOTELCOM</text><text x="100" y="112" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="30" font-weight="700" fill="#fff">✔</text><text x="100" y="138" text-anchor="middle" font-family="Calibri,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">'+esc((c.niveau_certification||'CERTIFIÉ').toUpperCase().slice(0,16))+'</text><text x="100" y="156" text-anchor="middle" font-family="Calibri,Arial,sans-serif" font-size="10" fill="#fff" opacity=".9">'+esc((c.date_obtention||'').slice(-4))+'</text></svg>'}
+function certHtml(c){const link=base()+'certificat.html?n='+encodeURIComponent(c.numero_certificat);
+  return '<div id="cert"><div class="in"><img class="lg" src="assets/logo.png" alt="INFOTELCOM"><div class="k">CERTIFICAT DE RÉUSSITE</div><h1>Certificat</h1><div class="s">INFOTELCOM atteste que</div><div class="nm">'+esc(c.nom_titulaire)+'</div><div class="s">a suivi avec succès la formation</div><div class="fm">'+esc(c.formation_titre)+'</div><div class="meta">Niveau : '+esc(c.niveau_certification||'Certifié')+' · Obtenu le '+esc(c.date_obtention)+'</div><div class="bd">'+badgeSvg(c,130)+'</div>'+
+   '<div class="ft"><div class="sg">Albert Isaac MAYELE<b>Fondateur, INFOTELCOM</b></div><div style="text-align:center">N° <b>'+esc(c.numero_certificat)+'</b><br>Vérification : '+esc(link.replace(/^https?:\/\//,''))+'</div><div><img class="qr" alt="QR code de vérification" src="'+qr(link,4)+'"></div></div></div></div>'}
+function fit(){const h=$('#holder'),c=$('#cert');if(!c)return;const w=h.parentElement.clientWidth;const s=Math.min(1,w/1123);c.style.transform='scale('+s+')';c.style.transformOrigin='top left';h.style.height=(794*s)+'px';c.style.margin='0'}
+addEventListener('resize',fit);
+function dlBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+(async()=>{if(!n){$('#res').innerHTML='<div class="note" style="text-align:center">Aucun numéro. <a href="verifier.html" style="color:var(--cyan)">Vérifier un certificat</a></div>';return}
+  if(IT.sb){try{const r=await IT.sb.from('certificats').select('*').eq('numero_certificat',n).maybeSingle();C=r.data}catch(e){}}
+  if(!C){$('#res').innerHTML='<div class="panel" style="max-width:560px;margin:1rem auto;border-color:var(--err);text-align:center"><div style="font-size:2rem">❌</div><h2>Certificat introuvable</h2><p style="color:var(--txt2)">Vérifiez le numéro, ou <a href="verifier.html" style="color:var(--cyan)">réessayez ici</a>.</p></div>';return}
+  document.title='Certificat de '+C.nom_titulaire+' — INFOTELCOM';
+  $('#res').innerHTML='<div class="panel" style="max-width:560px;margin:0 auto 1rem;border-color:var(--ok);text-align:center">✅ Certificat authentique — '+esc(C.nom_titulaire)+' · '+esc(C.formation_titre)+'</div>';
+  $('#holder').innerHTML=certHtml(C);fit();$('#bx').hidden=false;
+  const link=base()+'certificat.html?n='+encodeURIComponent(C.numero_certificat);
+  const d=(C.date_obtention||'').split('/');
+  $('#li').href='https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name='+encodeURIComponent(C.formation_titre)+'&organizationName=INFOTELCOM'+(d.length===3?'&issueYear='+d[2]+'&issueMonth='+(+d[1]):'')+'&certUrl='+encodeURIComponent(link)+'&certId='+encodeURIComponent(C.numero_certificat);
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(link);IT.toast('Lien copié')}catch(e){prompt('Copiez ce lien :',link)}};
+  $('#pdf').onclick=async()=>{const b=$('#pdf');b.disabled=true;b.textContent='⏳ Génération…';
+    try{const el=$('#cert');const old=el.style.transform;el.style.transform='none';const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});el.style.transform=old;
+      const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,297,210);
+      pdf.setProperties({title:'Certificat '+C.numero_certificat,author:'INFOTELCOM'});pdf.save('Certificat_'+C.numero_certificat+'.pdf')}catch(e){IT.toast('Échec du PDF : utilisez Imprimer › Enregistrer en PDF');window.print()}
+    b.disabled=false;b.textContent='📄 Télécharger le PDF'};
+  $('#bdg').onclick=()=>{const svg=badgeSvg(C,600);const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=600;cv.getContext('2d').drawImage(img,0,0,600,600);cv.toBlob(b=>dlBlob('Badge_'+C.numero_certificat+'.png',b),'image/png')};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+  $('#note').textContent='Le badge peut être partagé sur LinkedIn ou vos réseaux. Toute personne peut vérifier ce certificat grâce au QR code ou au numéro.';
+})();
+</script>
+</body>
+</html>

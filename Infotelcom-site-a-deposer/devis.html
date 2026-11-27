@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demander un devis — INFOTELCOM</title>
+<meta name="description" content="Demandez un devis gratuit à INFOTELCOM : site web, application, cybersécurité, cloud ou formation. Réponse sous 24 h.">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<div id="it-header"></div>
+<main class="wrap narrow">
+  <section class="hero">
+    <span class="tag">Devis gratuit</span>
+    <h1>Parlons de <span class="gt">votre projet</span></h1>
+    <p>Quatre petites étapes. Nous revenons vers vous sous 24 h avec une proposition adaptée.</p>
+  </section>
+  <form class="panel" id="f" novalidate>
+    <div class="steps-bar" id="bar"><i></i><i></i><i></i><i></i></div>
+
+    <div data-s="0">
+      <div class="kicker">Étape 1 / 4</div><h3 style="margin:.3rem 0 1rem">Que souhaitez-vous réaliser ?</h3>
+      <div class="opts" id="types"></div>
+    </div>
+    <div data-s="1" hidden>
+      <div class="kicker">Étape 2 / 4</div><h3 style="margin:.3rem 0 1rem">Décrivez votre besoin</h3>
+      <div class="frow"><label for="desc">En quelques phrases *</label><textarea id="desc" maxlength="1500" placeholder="Qui êtes-vous, quel problème voulez-vous résoudre, pour qui ?"></textarea></div>
+      <label style="display:block;margin-bottom:.5rem">Fonctionnalités souhaitées (facultatif)</label>
+      <div class="chips" id="feats"></div>
+    </div>
+    <div data-s="2" hidden>
+      <div class="kicker">Étape 3 / 4</div><h3 style="margin:.3rem 0 1rem">Budget et délai</h3>
+      <label style="display:block;margin-bottom:.5rem">Budget indicatif</label>
+      <div class="chips" id="budget" style="margin-bottom:1.4rem"></div>
+      <label style="display:block;margin-bottom:.5rem">Délai souhaité</label>
+      <div class="chips" id="delay"></div>
+    </div>
+    <div data-s="3" hidden>
+      <div class="kicker">Étape 4 / 4</div><h3 style="margin:.3rem 0 1rem">Vos coordonnées</h3>
+      <div class="frow2"><div class="frow"><label for="nom">Nom et prénom *</label><input id="nom" autocomplete="name" maxlength="100"></div><div class="frow"><label for="org">Organisation (facultatif)</label><input id="org" autocomplete="organization" maxlength="100"></div></div>
+      <div class="frow2"><div class="frow"><label for="mail">Email *</label><input id="mail" type="email" autocomplete="email" maxlength="120"></div><div class="frow"><label for="tel">Téléphone / WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="+242 …" maxlength="30"></div></div>
+      <label style="display:block;margin-bottom:.5rem">Comment préférez-vous être contacté ?</label>
+      <div class="chips" id="pref" style="margin-bottom:1.2rem"></div>
+      <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;line-height:1.4"><input type="checkbox" id="rgpd" style="width:auto;margin-top:.2rem"> <span>J'accepte que mes informations soient utilisées pour répondre à ma demande (voir la <a href="mentions-legales.html#confidentialite" style="color:var(--cyan)">politique de confidentialité</a>). *</span></label>
+      <div class="note" id="recap" style="margin-top:1.2rem;white-space:pre-line"></div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;margin-top:1.6rem">
+      <button type="button" class="btn" id="back" hidden>← Retour</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-p" id="next">Continuer →</button>
+      <button type="submit" class="btn btn-p" id="send" hidden>Envoyer la demande</button>
+      <a class="btn btn-wa" id="wa" href="#" target="_blank" rel="noopener noreferrer" hidden>💬 Envoyer sur WhatsApp</a>
+    </div>
+  </form>
+  <p class="note">Aucun prix n'est affiché ici : chaque devis est établi sur mesure après échange avec vous.</p>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('devis.html');const {$,$$,esc}=IT;
+const TYPES=[['🌐','Site web (vitrine, boutique…)'],['📱','Application mobile'],['💻','Application web / logiciel sur mesure'],['🛡️','Cybersécurité (audit, protection)'],['☁️','Cloud & hébergement'],['🤖','Données & intelligence artificielle'],['🎓','Formation pour mon équipe'],['💡','Autre / je ne sais pas encore']];
+const FEATS=['Paiement en ligne','Espace membres','Tableau de bord admin','Plusieurs langues','Connexion à d\'autres outils','Application mobile associée','Hébergement et maintenance'];
+const BUDGET=['À discuter ensemble','Budget serré','Budget standard','Budget confortable'];
+const DELAY=['Dès que possible','Sous 1 mois','1 à 3 mois','3 à 6 mois','Pas de date précise'];
+const PREF=['Email','WhatsApp','Appel téléphonique'];
+const S={types:new Set(),feats:new Set(),budget:'À discuter ensemble',delay:'Pas de date précise',pref:'WhatsApp'};
+let step=0;
+$('#types').innerHTML=TYPES.map(t=>'<button type="button" class="opt" data-v="'+esc(t[1])+'"><span aria-hidden="true">'+t[0]+'</span>'+esc(t[1])+'</button>').join('');
+const chips=(id,arr,key,multi)=>{$(id).innerHTML=arr.map(v=>'<button type="button" class="chip'+(multi?'':(S[key]===v?' on':''))+'" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
+  $(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;if(multi){S[key].has(v)?S[key].delete(v):S[key].add(v);b.classList.toggle('on')}else{S[key]=v;$$('.chip',$(id)).forEach(x=>x.classList.toggle('on',x===b))}}};
+chips('#feats',FEATS,'feats',true);chips('#budget',BUDGET,'budget');chips('#delay',DELAY,'delay');chips('#pref',PREF,'pref');
+$('#types').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=b.dataset.v;S.types.has(v)?S.types.delete(v):S.types.add(v);b.classList.toggle('on')};
+/* pré-sélection depuis ?service=… */
+const q=new URLSearchParams(location.search).get('service');
+if(q){const m=TYPES.find(t=>t[1].toLowerCase().includes(q.toLowerCase().slice(0,6)));if(m){S.types.add(m[1]);$$('.opt').forEach(b=>b.classList.toggle('on',b.dataset.v===m[1]))}}
+function say(t,k){const m=$('#msg');m.className='msg '+k;m.textContent=t}
+function text(){const v=id=>$(id).value.trim();
+  return 'Demande de devis INFOTELCOM\n\nProjet : '+([...S.types].join(', ')||'—')+'\nBesoin : '+(v('#desc')||'—')+'\nFonctionnalités : '+([...S.feats].join(', ')||'—')+'\nBudget indicatif : '+S.budget+'\nDélai : '+S.delay+'\n\nNom : '+(v('#nom')||'—')+(v('#org')?'\nOrganisation : '+v('#org'):'')+'\nEmail : '+(v('#mail')||'—')+'\nTéléphone : '+(v('#tel')||'—')+'\nContact préféré : '+S.pref}
+function show(){
+  $$('[data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
+  $$('#bar i').forEach((i,k)=>i.classList.toggle('on',k<=step));
+  $('#back').hidden=step===0;$('#next').hidden=step===3;$('#send').hidden=step!==3;$('#wa').hidden=step!==3;
+  if(step===3){$('#recap').textContent=text();$('#wa').href=IT.waLink(text())}
+  $('#msg').className='msg';
+}
+$('#next').onclick=()=>{
+  if(step===0&&!S.types.size){say('Choisissez au moins un type de projet.','err');return}
+  if(step===1&&$('#desc').value.trim().length<10){say('Décrivez votre besoin en quelques mots.','err');return}
+  step++;show();scrollTo({top:0,behavior:'smooth'});
+};
+$('#back').onclick=()=>{step--;show()};
+$('#f').onsubmit=async e=>{e.preventDefault();
+  const nom=$('#nom').value.trim(),mail=$('#mail').value.trim();
+  if(!nom||!IT.validEmail(mail)){say('Nom et email valides requis.','err');return}
+  if(!$('#rgpd').checked){say('Veuillez accepter l\'utilisation de vos informations.','err');return}
+  const b=$('#send');b.disabled=true;b.textContent='Envoi…';
+  const ok=await IT.sendMessage({name:nom,email:mail,phone:$('#tel').value.trim(),subject:'Demande de devis — '+([...S.types][0]||'Projet'),message:text()});
+  b.disabled=false;b.textContent='Envoyer la demande';
+  if(ok){say('✅ Demande envoyée ! Nous vous répondons sous 24 h. Vous pouvez aussi nous écrire sur WhatsApp.','ok');b.hidden=true}
+  else say('❌ Envoi impossible pour le moment. Utilisez le bouton WhatsApp ci-dessus.','err');
+};
+show();
+</script>
+</body>
+</html>

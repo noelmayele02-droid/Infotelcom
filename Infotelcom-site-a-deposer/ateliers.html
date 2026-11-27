@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ateliers — INFOTELCOM</title>
+<meta name="description" content="Ateliers pratiques INFOTELCOM : programme, dates et inscription en ligne.">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>.at h3{font-size:1.1rem}.at p{font-size:.88rem;color:var(--txt2)}.at img{width:100%;height:150px;object-fit:cover;border-radius:12px}.meta{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.8rem;color:var(--txt2)}.at{display:flex;flex-direction:column;gap:.6rem}</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero">
+    <span class="tag">Ateliers</span>
+    <h1>Apprendre <span class="gt">en pratiquant</span></h1>
+    <p>Des ateliers courts et concrets animés par l'équipe INFOTELCOM. Choisissez le vôtre et inscrivez-vous en ligne.</p>
+  </section>
+  <div class="grid3" id="list"><div class="note">Chargement…</div></div>
+</main>
+<div id="it-footer"></div>
+<div class="modal" id="m" hidden><div class="modal-box">
+  <button class="modal-x" id="mx" aria-label="Fermer">✕</button>
+  <h3 id="mt">Inscription</h3>
+  <form id="f" novalidate>
+    <div class="frow"><label for="nom">Nom et prénom *</label><input id="nom" autocomplete="name" maxlength="100"></div>
+    <div class="frow"><label for="mail">Email *</label><input id="mail" type="email" autocomplete="email" maxlength="120"></div>
+    <div class="frow"><label for="tel">Téléphone / WhatsApp</label><input id="tel" type="tel" maxlength="30"></div>
+    <button class="btn btn-p" id="go" type="submit">Confirmer mon inscription</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('ateliers.html');const {$,esc}=IT;let L=[],cur=null;
+const when=d=>d?new Date(d).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Date à venir';
+const money=n=>new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g,' ')+' FCFA';
+(async()=>{
+  let rows=[];
+  if(IT.sb){try{const r=await IT.sb.from('ateliers').select('*').eq('status','published').order('starts_at',{ascending:true});rows=r.data||[]}catch(e){}}
+  const now=Date.now();L=rows.filter(a=>!a.starts_at||new Date(a.starts_at).getTime()>now-6*36e5);
+  $('#list').innerHTML=L.length?L.map(a=>{const img=IT.safeUrl(a.image_url);
+    return '<article class="panel at">'+(img?'<img loading="lazy" alt="" src="'+esc(img)+'">':'')+'<h3>'+esc(a.title)+'</h3><div class="meta"><span>📅 '+esc(when(a.starts_at))+'</span>'+(a.duration?'<span>⏱ '+esc(a.duration)+'</span>':'')+'<span>📍 '+esc([a.mode,a.location].filter(Boolean).join(' · '))+'</span><span>'+(a.price>0?'💰 '+money(a.price):'🎁 Gratuit')+'</span></div><p>'+esc(a.description||'')+'</p><button class="btn btn-p" data-id="'+esc(a.id)+'">'+(a.price>0?'S\'inscrire & payer':'S\'inscrire')+'</button></article>'}).join('')
+    :'<div class="note" style="grid-column:1/-1;text-align:center">Aucun atelier programmé pour le moment. Revenez bientôt, ou <a href="'+IT.waLink('Bonjour INFOTELCOM, je souhaite être prévenu des prochains ateliers.')+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">demandez à être prévenu sur WhatsApp</a>.</div>';
+})();
+$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=L.find(a=>a.id===b.dataset.id);if(!cur)return;
+  if(cur.price>0){location.href='paiement.html?item=atelier-'+encodeURIComponent(cur.id);return}
+  $('#mt').textContent='Inscription : '+cur.title;$('#msg').className='msg';$('#m').hidden=false};
+$('#mx').onclick=()=>{$('#m').hidden=true};
+$('#f').onsubmit=async e=>{e.preventDefault();const nom=$('#nom').value.trim(),mail=$('#mail').value.trim(),tel=$('#tel').value.trim();const m=$('#msg');
+  if(nom.length<2||!IT.validEmail(mail)){m.className='msg err';m.textContent='Nom et email valides requis.';return}
+  const b=$('#go');b.disabled=true;let saved=false;
+  if(IT.sb){try{const r=await IT.sb.from('atelier_inscriptions').insert({atelier_id:cur.id,name:nom,email:mail,phone:tel||null});saved=!r.error}catch(_){}}
+  const sent=await IT.sendMessage({name:nom,email:mail,phone:tel,subject:'Inscription atelier — '+cur.title,message:'Atelier : '+cur.title+'\nDate : '+when(cur.starts_at)+'\nNom : '+nom+'\nEmail : '+mail+'\nTéléphone : '+(tel||'—')});
+  b.disabled=false;
+  if(saved||sent){m.className='msg ok';m.textContent='✅ Inscription enregistrée ! Nous vous enverrons les détails.';$('#f').reset()}
+  else{m.className='msg err';m.innerHTML='❌ Échec. <a href="'+IT.waLink('Bonjour INFOTELCOM, je m\'inscris à l\'atelier : '+cur.title+'. Nom : '+nom)+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">S\'inscrire par WhatsApp</a>'}
+};
+</script>
+</body>
+</html>

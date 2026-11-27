@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paiement — INFOTELCOM</title>
+<meta name="description" content="Payez vos formations et abonnements INFOTELCOM : carte bancaire, PayPal, MTN Mobile Money, Airtel Money, virement ou WhatsApp.">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>
+.sum{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.sum b{font-size:1.5rem}.items{display:grid;gap:.5rem;margin-bottom:1.2rem}
+.item{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border:1px solid var(--border2);border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.item.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.ins{background:rgba(127,127,127,.08);border-radius:12px;padding:1rem;margin:1rem 0;line-height:1.7;font-size:.92rem}
+.ins code{font-size:1.05rem;font-weight:800;user-select:all}
+.ref{font-size:1.3rem;font-weight:900;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="it-header"></div>
+<main class="wrap narrow">
+  <section class="hero">
+    <span class="tag">Paiement</span>
+    <h1>Payer <span class="gt">en toute simplicité</span></h1>
+    <p>Formations et abonnements : carte bancaire, PayPal, Mobile Money, virement ou accompagnement par WhatsApp.</p>
+  </section>
+
+  <form class="panel" id="f" novalidate>
+    <div data-s="0">
+      <div class="kicker">Étape 1 / 3</div><h3 style="margin:.3rem 0 1rem">Que souhaitez-vous payer ?</h3>
+      <div class="items" id="items"></div>
+    </div>
+    <div data-s="1" hidden>
+      <div class="kicker">Étape 2 / 3</div><h3 style="margin:.3rem 0 1rem">Vos coordonnées</h3>
+      <div class="frow2"><div class="frow"><label for="nom">Nom et prénom *</label><input id="nom" autocomplete="name" maxlength="100"></div><div class="frow"><label for="mail">Email *</label><input id="mail" type="email" autocomplete="email" maxlength="120"></div></div>
+      <div class="frow"><label for="tel">Téléphone / WhatsApp *</label><input id="tel" type="tel" autocomplete="tel" placeholder="+242 …" maxlength="30"></div>
+    <div class="frow"><label for="promo">Code promo (facultatif)</label><div style="display:flex;gap:.5rem"><input id="promo" maxlength="30" autocomplete="off" style="text-transform:uppercase;flex:1"><button type="button" class="btn" id="promoBtn">Appliquer</button></div><small id="promoMsg" style="color:var(--txt2)"></small></div>
+      <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;line-height:1.4"><input type="checkbox" id="rgpd" style="width:auto;margin-top:.2rem"> <span>J'accepte que mes informations soient utilisées pour traiter ma commande (voir la <a href="mentions-legales.html#confidentialite" style="color:var(--cyan)">politique de confidentialité</a>). *</span></label>
+    </div>
+    <div data-s="2" hidden>
+      <div class="kicker">Étape 3 / 3</div><h3 style="margin:.3rem 0 1rem">Moyen de paiement</h3>
+      <div class="opts" id="methods"></div>
+      <div id="how"></div>
+    </div>
+    <div data-s="3" hidden id="done"></div>
+
+    <div class="msg" id="msg"></div>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;margin-top:1.4rem" id="nav">
+      <button type="button" class="btn" id="back" hidden>← Retour</button>
+      <span style="flex:1"></span>
+      <div class="sum" id="total" style="margin-right:.5rem"></div>
+      <button type="button" class="btn btn-p" id="next">Continuer →</button>
+      <button type="submit" class="btn btn-p" id="send" hidden>Valider ma commande</button>
+    </div>
+  </form>
+  <p class="note">Besoin d'aide pour payer ? <a href="#" id="helpWa" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Écrivez-nous sur WhatsApp</a>. Le prix est vérifié côté serveur : il ne peut pas être modifié depuis cette page.</p>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/pay-config.js"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('paiement.html');const {$,$$,esc}=IT;const C=window.PAY_CONFIG||{};
+const money=n=>new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g,' ')+' FCFA';
+let CAT=C.catalogFallback||[],item=null,method=null,step=0,order=null,promo=null;
+const METHODS=[
+ ['carte','💳','Carte bancaire (Visa / Mastercard)'],
+ ['paypal','🅿️','PayPal'],
+ ['mtn_momo','📱','MTN Mobile Money'],
+ ['airtel_money','📲','Airtel Money'],
+ ['virement','🏦','Virement bancaire / Wero'],
+ ['whatsapp','💬','Payer avec l\'aide de WhatsApp']
+];
+const say=(t,k)=>{const m=$('#msg');m.className='msg '+(k||'');m.textContent=t||''};
+const newRef=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let r='';const b=crypto.getRandomValues(new Uint8Array(6));b.forEach(x=>r+=a[x%a.length]);return 'IT-'+r};
+const label=()=>item?item.title+(item.period?' ('+money(item.amount)+item.period+')':''):'';
+function drawItems(){
+  $('#items').innerHTML=CAT.map(c=>'<button type="button" class="item'+(item&&item.id===c.id?' on':'')+'" data-id="'+esc(c.id)+'"><span>'+(c.type==='abonnement'?'🔁 ':c.type==='atelier'?'🛠️ ':'🎓 ')+esc(c.title)+'</span><b>'+money(c.amount)+esc(c.period||'')+'</b></button>').join('');
+  $('#total').innerHTML=item?'<span>Total</span> <b>'+money(item.amount)+'</b> <small style="color:var(--txt2)">≈ '+Math.round(item.amount/655.957).toLocaleString('fr-FR')+' €</small>':'';
+}
+$('#items').onclick=e=>{const b=e.target.closest('.item');if(!b)return;item=CAT.find(c=>c.id===b.dataset.id);drawItems()};
+function drawMethods(){
+  $('#methods').innerHTML=METHODS.map(m=>'<button type="button" class="opt'+(method===m[0]?' on':'')+'" data-v="'+m[0]+'"><span aria-hidden="true">'+m[1]+'</span>'+esc(m[2])+'</button>').join('');
+  $('#how').innerHTML='';
+}
+$('#methods').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;method=b.dataset.v;$$('#methods .opt').forEach(x=>x.classList.toggle('on',x===b));$('#how').innerHTML='<div class="note">Cliquez sur « Valider ma commande » : les instructions de paiement s\'afficheront ensuite avec votre référence.</div>'};
+function show(){
+  $$('[data-s]').forEach(d=>d.hidden=+d.dataset.s!==step);
+  $('#back').hidden=step===0||step===3;$('#next').hidden=step>=2;$('#send').hidden=step!==2;
+  if(step===3)$('#nav').hidden=true;
+  say('');
+}
+$('#next').onclick=()=>{
+  if(step===0&&!item){say('Choisissez ce que vous souhaitez payer.','err');return}
+  if(step===1){
+    if(!$('#nom').value.trim()||!IT.validEmail($('#mail').value.trim())||$('#tel').value.trim().length<6){say('Nom, email valide et téléphone requis.','err');return}
+    if(!$('#rgpd').checked){say('Veuillez accepter l\'utilisation de vos informations.','err');return}
+  }
+  step++;show();scrollTo({top:0,behavior:'smooth'});
+};
+$('#back').onclick=()=>{step--;show()};
+$('#promoBtn').onclick=async()=>{const c=$('#promo').value.trim().toUpperCase(),m=$('#promoMsg');promo=null;
+  if(!c){m.textContent='';return}if(!item){m.textContent='Choisissez d\'abord un article.';return}
+  try{const r=await IT.sb.rpc('check_promo',{p_code:c,p_item:item.id});const d=r.data;
+    if(d&&d.ok){promo={code:c,discount:d.discount,amount:d.amount};m.style.color='var(--ok)';m.textContent='✅ Code appliqué ('+d.label+') : nouveau montant '+money(d.amount)}
+    else{m.style.color='var(--err)';m.textContent='Code invalide, expiré ou épuisé.'}}catch(e){m.style.color='var(--err)';m.textContent='Vérification impossible pour le moment.'}};
+
+function instructions(){
+  const ref=order.reference,amt=money(order.amount);let h='';
+  const copy='<div class="note">Indiquez toujours la référence <b>'+esc(ref)+'</b> comme motif / message du paiement.</div>';
+  if(method==='carte'){
+    const link=IT.safeUrl((C.cardLinks||{})[item.id]||C.cardLinkDefault);
+    h=link?'<p>Vous allez être redirigé vers la page de paiement sécurisée de notre prestataire. Montant : <b>'+amt+'</b>.</p><a class="btn btn-p" id="payCard" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">💳 Payer '+amt+' par carte</a><p class="note">Vos données de carte sont saisies chez le prestataire de paiement, jamais sur ce site. Après paiement, revenez ici et cliquez sur « J\'ai payé ».</p>'
+      :'<div class="ins">Le paiement par carte est confirmé avec notre équipe : nous vous envoyons un lien de paiement sécurisé pour <b>'+amt+'</b> par WhatsApp ou e-mail, en quelques minutes.</div>';
+  }else if(method==='paypal'){
+    const eur=Math.round(order.amount/655.957*100)/100,pu=/^[A-Za-z0-9]{3,40}$/.test(C.paypal||'')?C.paypal:'';
+    h=pu?'<p>Montant à régler : <b>'+eur.toLocaleString('fr-FR',{minimumFractionDigits:2})+' €</b> <small style="color:var(--txt2)">(équivalent de '+amt+', parité fixe 1 € = 655,957 FCFA)</small>.</p><a class="btn btn-p" id="payPaypal" href="https://www.paypal.com/paypalme/'+pu+'/'+eur.toFixed(2)+'EUR" target="_blank" rel="noopener noreferrer">🅿️ Payer '+eur.toLocaleString('fr-FR',{minimumFractionDigits:2})+' € avec PayPal</a><p class="note">Le paiement se fait sur le site sécurisé de PayPal (carte ou solde PayPal). Après paiement, revenez ici, indiquez l\'identifiant de transaction PayPal ci-dessous et cliquez sur « J\'ai payé ».</p>'
+      :'<div class="ins">Pour payer par PayPal, cliquez sur « Demander les instructions » ci-dessous : nous vous envoyons le lien de paiement.</div>';
+  }else if(method==='mtn_momo'||method==='airtel_money'){
+    const a=method==='mtn_momo'?C.mtn:C.airtel,nm=method==='mtn_momo'?'MTN Mobile Money':'Airtel Money';
+    h=(a&&a.number)?'<div class="ins"><b>1.</b> Ouvrez '+nm+' sur votre téléphone → « Transfert / Envoyer de l\'argent ».<br><b>2.</b> Numéro : <code>'+esc(a.number)+'</code> ('+esc(a.holder||'INFOTELCOM')+')<br><b>3.</b> Montant : <b>'+amt+'</b><br><b>4.</b> Motif / message : <code>'+esc(ref)+'</code><br><b>5.</b> Notez l\'identifiant de transaction reçu par SMS et indiquez-le ci-dessous.</div>'
+      :'<div class="ins">Pour payer par '+nm+', notre équipe vous communique le numéro marchand et confirme votre paiement : cliquez sur « Demander les instructions » ci-dessous (WhatsApp).</div>';
+  }else if(method==='virement'){
+    const b=window.__bank||C.bank||{};
+    h=b.iban?'<div class="ins">Bénéficiaire : <b>'+esc(b.holder)+'</b><br>Banque : '+esc(b.bankName)+'<br>IBAN : <code>'+esc(b.iban)+'</code><br>BIC : '+esc(b.bic||'—')+'<br>Montant : <b>'+amt+'</b><br>Motif : <code>'+esc(ref)+'</code></div>'
+      :'<div class="ins"><b>Wero :</b> envoyez <b>'+amt+'</b> au numéro <code>'+esc(C.wero||'+33 6 52 86 11 59')+'</code>, motif <code>'+esc(ref)+'</code>.<br><b>Virement bancaire :</b> nos identifiants bancaires vous sont communiqués en privé : cliquez sur « Demander les instructions » ci-dessous (WhatsApp).</div>';
+  }else h='<div class="ins">Notre équipe vous accompagne pas à pas par WhatsApp pour régler <b>'+amt+'</b> avec le moyen qui vous convient.</div>';
+  return h+copy;
+}
+function waText(extra){return 'Bonjour INFOTELCOM, commande '+order.reference+' : '+order.item_title+' — '+money(order.amount)+'. Paiement : '+(METHODS.find(m=>m[0]===method)||[])[2]+'. Nom : '+order.customer_name+'. Tél : '+order.customer_phone+(extra?' '+extra:'')}
+function renderDone(){
+  $('#done').innerHTML='<div style="text-align:center"><div style="font-size:2.4rem">🧾</div><h3>Commande enregistrée</h3><p>Votre référence : <span class="ref" id="refTxt">'+esc(order.reference)+'</span></p></div>'+
+  '<p><b>'+esc(order.item_title)+'</b> — '+money(order.amount)+'</p>'+instructions()+
+  '<div class="frow"><label for="tx">Identifiant de transaction (si vous avez déjà payé)</label><input id="tx" maxlength="60" placeholder="Ex. MP2611… ou référence du virement"></div>'+
+  '<div style="display:flex;gap:.7rem;flex-wrap:wrap"><button type="button" class="btn btn-p" id="paid">✅ J\'ai payé</button><a class="btn btn-wa" id="waAsk" target="_blank" rel="noopener noreferrer" href="'+IT.waLink(waText())+'">💬 Demander les instructions / de l\'aide</a><button type="button" class="btn" id="cp">Copier la référence</button></div>'+
+  '<div class="msg" id="msg2"></div><p class="note">Votre commande sera marquée « payée » après vérification par notre équipe (en général sous quelques heures). Un e-mail et un message WhatsApp de confirmation vous seront envoyés.</p>';
+  $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(order.reference).then(()=>IT.toast('Référence copiée'),()=>{})};
+  $('#waAsk').onclick=()=>{notify('Demande d\'instructions')};
+  $('#paid').onclick=async()=>{
+    const tx=$('#tx').value.trim(),b=$('#paid'),m=$('#msg2');b.disabled=true;b.textContent='Envoi…';
+    const ok=await notify('Paiement effectué'+(tx?' — transaction '+tx:''),tx);
+    b.disabled=false;b.textContent='✅ J\'ai payé';
+    m.className='msg '+(ok?'ok':'err');
+    m.innerHTML=ok?'✅ Merci ! Nous vérifions votre paiement et vous confirmons très vite. <a href="'+IT.waLink(waText('— paiement effectué'+(tx?', transaction '+tx:'')))+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Prévenir aussi sur WhatsApp</a>'
+      :'⚠️ Message non envoyé. Utilisez le bouton WhatsApp pour nous prévenir avec votre référence '+esc(order.reference)+'.';
+  };
+}
+/* prévient l'équipe : e-mail + table messages (même circuit que le formulaire de contact) */
+function notify(what,tx){
+  return IT.sendMessage({name:order.customer_name,email:order.customer_email,phone:order.customer_phone,subject:'Paiement '+order.reference+' — '+what,
+    message:'Référence : '+order.reference+'\nArticle : '+order.item_title+'\nMontant : '+money(order.amount)+'\nMoyen : '+(METHODS.find(m=>m[0]===method)||[])[2]+'\nTransaction : '+(tx||'—')+'\nAction : '+what});
+}
+$('#f').onsubmit=async e=>{e.preventDefault();
+  if(!method){say('Choisissez un moyen de paiement.','err');return}
+  const b=$('#send');b.disabled=true;b.textContent='Enregistrement…';
+  const row={reference:newRef(),customer_name:$('#nom').value.trim(),customer_email:$('#mail').value.trim(),customer_phone:$('#tel').value.trim(),item_id:item.id,item_title:item.title,amount:promo?promo.amount:item.amount,currency:'FCFA',method:method};
+  if(promo){row.promo_code=promo.code;row.discount=promo.discount}
+  let saved=false;
+  if(IT.sb){try{const r=await IT.sb.from('commandes').insert(row);saved=!r.error}catch(_){}}
+  order=row;
+  window.__bank=null;
+  if(saved&&method==='virement'&&IT.sb){try{const r=await IT.sb.rpc('get_bank_info',{p_ref:row.reference});const d=r.data;if(d&&d.bank_iban)window.__bank={holder:d.bank_holder,bankName:d.bank_name,iban:d.bank_iban,bic:d.bank_bic}}catch(_){}}
+  /* même si la base est indisponible, la commande est transmise à l'équipe par e-mail */
+  const sent=await notify('Nouvelle commande');
+  b.disabled=false;b.textContent='Valider ma commande';
+  if(!saved&&!sent){say('❌ Enregistrement impossible. Écrivez-nous directement sur WhatsApp : le bouton ci-dessous prépare le message.','err');$('#msg').insertAdjacentHTML('afterend','<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="'+IT.waLink(waText())+'">💬 Commander par WhatsApp</a>');return}
+  step=3;renderDone();show();scrollTo({top:0,behavior:'smooth'});
+};
+(async()=>{
+  $('#helpWa').href=IT.waLink('Bonjour INFOTELCOM, j\'ai une question sur un paiement.');
+  if(IT.sb){try{const r=await IT.sb.from('catalogue').select('id,type,title,amount,period').eq('active',true).order('type').order('amount');if(!r.error&&r.data&&r.data.length)CAT=r.data}catch(_){}}
+  IT.ld({'@context':'https://schema.org','@type':'ItemList',itemListElement:CAT.filter(c=>c.type==='formation').map((c,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Course',name:c.title,provider:{'@type':'Organization',name:'INFOTELCOM',sameAs:location.origin},offers:{'@type':'Offer',price:String(c.amount),priceCurrency:'XAF',availability:'https://schema.org/InStock',url:location.origin+'/paiement.html?item='+encodeURIComponent(c.id)}}}))});
+  const q=new URLSearchParams(location.search).get('item');item=CAT.find(c=>c.id===q)||null;
+  const u=await IT.user();if(u){$('#mail').value=u.email||'';$('#nom').value=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||''}
+  drawItems();drawMethods();step=item?1:0;show();
+})();
+</script>
+</body>
+</html>

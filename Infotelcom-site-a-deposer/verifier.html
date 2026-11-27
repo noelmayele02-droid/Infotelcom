@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérifier un certificat — INFOTELCOM</title>
+<meta name="description" content="Vérifiez l'authenticité d'un certificat INFOTELCOM grâce à son numéro ou à son QR code.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/verifier.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Vérifier un certificat — INFOTELCOM"><meta property="og:description" content="Vérifiez l'authenticité d'un certificat INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/verifier.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Vérifier un certificat — INFOTELCOM"><meta name="twitter:description" content="Vérifiez l'authenticité d'un certificat INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Certificats</span><h1>Vérifier un <span class="gt">certificat</span></h1><p>Saisissez le numéro inscrit sur le certificat, ou scannez son QR code.</p></section>
+  <form class="panel" id="f" style="max-width:560px;margin:0 auto 1.5rem"><div class="frow"><label for="num">Numéro du certificat</label><input id="num" maxlength="60" placeholder="Ex. INFO-2026-0001" autocomplete="off"></div><button class="btn btn-p" type="submit">Vérifier</button></form>
+  <div id="res" style="max-width:560px;margin:0 auto 3rem"></div>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('verifier.html');const {$,$$,esc}=IT;
+async function check(n){n=(n||'').trim();const R=$('#res');if(!n)return;R.innerHTML='<div class="note">Vérification…</div>';
+  let row=null;if(IT.sb){try{const r=await IT.sb.from('certificats').select('numero_certificat,nom_titulaire,formation_titre,date_obtention,niveau_certification').eq('numero_certificat',n).maybeSingle();row=r.data}catch(e){}}
+  R.innerHTML=row?'<div class="panel" style="border-color:var(--ok)"><div style="font-size:2rem">✅</div><h2>Certificat authentique</h2><table class="l"><tr><th>Titulaire</th><td>'+esc(row.nom_titulaire)+'</td></tr><tr><th>Formation</th><td>'+esc(row.formation_titre)+'</td></tr><tr><th>Niveau</th><td>'+esc(row.niveau_certification||'')+'</td></tr><tr><th>Date</th><td>'+esc(row.date_obtention)+'</td></tr><tr><th>Numéro</th><td>'+esc(row.numero_certificat)+'</td></tr></table><p style="margin-top:1rem"><a class="btn btn-p" href="certificat.html?n='+encodeURIComponent(row.numero_certificat)+'">📄 Voir le certificat et le badge</a></p></div>':'<div class="panel" style="border-color:var(--err)"><div style="font-size:2rem">❌</div><h2>Aucun certificat trouvé</h2><p style="color:var(--txt2)">Vérifiez le numéro saisi. En cas de doute, <a href="'+IT.waLink('Bonjour INFOTELCOM, je souhaite vérifier le certificat n° '+n)+'" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">contactez-nous</a>.</p></div>'}
+$('#f').onsubmit=e=>{e.preventDefault();check($('#num').value)};
+const q=new URLSearchParams(location.search).get('n');if(q){$('#num').value=q;check(q)}
+</script>
+</body>
+</html>

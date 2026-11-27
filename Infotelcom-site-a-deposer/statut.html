@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>État du site — INFOTELCOM</title>
+<meta name="description" content="État des services d'INFOTELCOM : site, base de données, paiements, ateliers.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/statut.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="État du site — INFOTELCOM"><meta property="og:description" content="État des services INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/statut.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="État du site — INFOTELCOM"><meta name="twitter:description" content="État des services INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Statut</span><h1>État des <span class="gt">services</span></h1><p>Vérification en direct depuis votre navigateur.</p></section>
+  <div class="panel narrow" style="max-width:620px;margin:0 auto 3rem"><div id="rows">Vérification…</div><p class="note" style="margin-top:1rem;font-size:.8rem" id="when"></p><button class="btn" id="re" style="margin-top:.6rem">Revérifier</button></div>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('statut.html');const {$,$$,esc}=IT;
+async function chk(name,fn){const t=performance.now();try{const ok=await fn();return [name,!!ok,Math.round(performance.now()-t)]}catch(e){return [name,false,Math.round(performance.now()-t)]}}
+async function run(){$('#rows').textContent='Vérification…';
+  const R=await Promise.all([
+   chk('Site web',async()=>{const r=await fetch('index.html',{cache:'no-store'});return r.ok}),
+   chk('Base de données',async()=>{if(!IT.sb)return false;const r=await IT.sb.from('formations').select('id',{head:true,count:'exact'}).limit(1);return !r.error}),
+   chk('Catalogue et paiements',async()=>{if(!IT.sb)return false;const r=await IT.sb.from('catalogue').select('id').limit(1);return !r.error}),
+   chk('Ateliers',async()=>{if(!IT.sb)return false;const r=await IT.sb.from('ateliers').select('id').limit(1);return !r.error}),
+   chk('Authentification',async()=>{if(!IT.sb)return false;const r=await IT.sb.auth.getSession();return !r.error})]);
+  $('#rows').innerHTML=R.map(r=>'<div style="display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border2)"><span>'+esc(r[0])+'</span><span class="'+(r[1]?'dot-ok':'dot-err')+'">'+(r[1]?'● Opérationnel':'● Indisponible')+' <small style="color:var(--txt3)">'+r[2]+' ms</small></span></div>').join('');
+  $('#when').textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')}
+$('#re').onclick=run;run();
+</script>
+</body>
+</html>

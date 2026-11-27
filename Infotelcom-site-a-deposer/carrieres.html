@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrières & stages — INFOTELCOM</title>
+<meta name="description" content="Rejoignez INFOTELCOM : emplois, stages, missions freelance. Candidature en ligne.">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>.job{display:flex;flex-direction:column;gap:.5rem}.job h3{font-size:1.1rem}.job p{font-size:.88rem;color:var(--txt2)}</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero">
+    <span class="tag">Carrières</span>
+    <h1>Rejoignez <span class="gt">INFOTELCOM</span></h1>
+    <p>Nous accueillons des talents motivés, en France, au Congo et à distance. Postulez à une offre ou envoyez une candidature spontanée.</p>
+  </section>
+
+  <h2 class="h2" style="text-align:center;margin-top:1rem">Ce que nous recherchons</h2>
+  <div class="grid3">
+    <article class="panel job"><span style="font-size:2rem">🎓</span><h3>Stages</h3><p>Étudiants en informatique, réseaux, cybersécurité, design ou marketing numérique. Participez à de vrais projets.</p><button class="btn" data-type="Stage">Postuler à un stage</button></article>
+    <article class="panel job"><span style="font-size:2rem">💼</span><h3>Emplois</h3><p>Développeurs, designers UX/UI, spécialistes cybersécurité, data, support et gestion de projet.</p><button class="btn" data-type="Emploi">Postuler à un emploi</button></article>
+    <article class="panel job"><span style="font-size:2rem">🧑‍💻</span><h3>Missions freelance</h3><p>Des missions ponctuelles à distance selon vos compétences et votre disponibilité.</p><button class="btn" data-type="Mission freelance">Proposer mes services</button></article>
+  </div>
+  <div id="offres" style="margin-top:1.4rem"></div><div class="note" id="nooffer" style="text-align:center">Les offres précises seront publiées ici dès qu'elles ouvriront. En attendant, la candidature spontanée est toujours ouverte.</div>
+
+  <h2 class="h2" style="text-align:center" id="postuler">Postuler</h2>
+  <form class="panel narrow" id="f" novalidate style="margin:0 auto">
+    <div class="frow"><label>Type de candidature *</label><div class="chips" id="type"></div></div>
+    <div class="frow2"><div class="frow"><label for="nom">Nom et prénom *</label><input id="nom" autocomplete="name" maxlength="100"></div><div class="frow"><label for="mail">Email *</label><input id="mail" type="email" autocomplete="email" maxlength="120"></div></div>
+    <div class="frow2"><div class="frow"><label for="tel">Téléphone / WhatsApp</label><input id="tel" type="tel" maxlength="30"></div><div class="frow"><label for="dom">Domaine / poste visé *</label><input id="dom" maxlength="100" placeholder="Ex. développeur web, cybersécurité…"></div></div>
+    <div class="frow"><label for="lien">Lien vers votre CV, LinkedIn, GitHub ou portfolio</label><input id="lien" type="url" placeholder="https://" maxlength="300"></div>
+    <div class="frow"><label for="txt">Parlez-nous de vous *</label><textarea id="txt" maxlength="2000" placeholder="Votre parcours, vos compétences, ce que vous cherchez, votre disponibilité…"></textarea></div>
+    <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;line-height:1.4;margin-bottom:1rem"><input type="checkbox" id="rgpd" style="width:auto;margin-top:.2rem"> <span>J'accepte que mes informations soient utilisées pour traiter ma candidature (voir la <a href="mentions-legales.html#confidentialite" style="color:var(--cyan)">politique de confidentialité</a>). *</span></label>
+    <button class="btn btn-p" type="submit" id="send">Envoyer ma candidature</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('carrieres.html');const {$,$$,esc}=IT;
+const TYPES=['Stage','Emploi','Mission freelance','Candidature spontanée'];let type='Candidature spontanée';
+const draw=()=>{$('#type').innerHTML=TYPES.map(t=>'<button type="button" class="chip'+(t===type?' on':'')+'" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')};draw();
+$('#type').onclick=e=>{const b=e.target.closest('.chip');if(b){type=b.dataset.v;draw()}};
+$$('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;draw();$('#postuler').scrollIntoView({behavior:'smooth'})});
+let JOB=null;
+(async()=>{if(!IT.sb)return;try{const r=await IT.sb.from('jobs').select('*').eq('status','ouverte').order('created_at',{ascending:false});
+  if(r.error||!r.data||!r.data.length)return;$('#nooffer').hidden=true;
+  $('#offres').innerHTML='<h2 class="h2" style="text-align:center">Offres ouvertes</h2><div class="grid3">'+r.data.map(j=>'<article class="panel job"><span class="pill">'+esc(j.kind)+'</span><h3>'+esc(j.title)+'</h3><p style="font-size:.85rem;color:var(--txt2)">📍 '+esc(j.location||'')+(j.deadline?' · avant le '+esc(new Date(j.deadline).toLocaleDateString('fr-FR')):'')+'</p><p>'+esc(j.description||'')+'</p>'+(j.requirements?'<p style="font-size:.82rem;color:var(--txt2)"><b>Profil :</b> '+esc(j.requirements)+'</p>':'')+'<button class="btn btn-p" data-job="'+esc(j.id)+'" data-t="'+esc(j.title)+'" data-k="'+esc(j.kind)+'">Postuler</button></article>').join('')+'</div>';
+  $('#offres').onclick=e=>{const b=e.target.closest('[data-job]');if(!b)return;JOB=b.dataset.job;type=TYPES.includes(b.dataset.k)?b.dataset.k:'Emploi';$('#dom').value=b.dataset.t;draw();$('#postuler').scrollIntoView({behavior:'smooth'})}}catch(e){}})();
+const say=(t,k)=>{const m=$('#msg');m.className='msg '+k;m.textContent=t};
+$('#f').onsubmit=async e=>{e.preventDefault();
+  const nom=$('#nom').value.trim(),mail=$('#mail').value.trim(),dom=$('#dom').value.trim(),txt=$('#txt').value.trim(),lien=IT.safeUrl($('#lien').value);
+  if(!nom||!IT.validEmail(mail)||!dom||txt.length<20){say('Nom, email valide, poste visé et une présentation (20 caractères min.) sont requis.','err');return}
+  if($('#lien').value.trim()&&!lien){say('Le lien doit commencer par https://','err');return}
+  if(!$('#rgpd').checked){say('Veuillez accepter l\'utilisation de vos informations.','err');return}
+  const b=$('#send');b.disabled=true;b.textContent='Envoi…';
+  const ok=await IT.sendMessage({name:nom,email:mail,phone:$('#tel').value.trim(),subject:'Candidature — '+type+' — '+dom,message:'Type : '+type+'\nPoste / domaine : '+dom+'\nLien CV / portfolio : '+(lien||'—')+'\n\n'+txt});
+  if(IT.sb){try{await IT.sb.rpc('apply_job',{p_job:JOB,p_name:nom,p_email:mail,p_phone:$('#tel').value.trim()||null,p_link:lien||null,p_message:'['+type+' — '+dom+'] '+txt})}catch(e){}}
+  b.disabled=false;b.textContent='Envoyer ma candidature';
+  if(ok){JOB=null;say('✅ Candidature envoyée ! Merci, nous reviendrons vers vous.','ok');$('#f').reset();draw()}
+  else say('❌ Envoi impossible pour le moment. Écrivez-nous sur WhatsApp ou par email : contact.infotelcom@gmail.com','err');
+};
+</script>
+</body>
+</html>

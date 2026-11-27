@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notre équipe — INFOTELCOM</title>
+<meta name="description" content="L'équipe INFOTELCOM : fondateurs, coordination et responsables de pôle, avec l'organigramme général.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/equipe.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Notre équipe — INFOTELCOM"><meta property="og:description" content="Fondateurs, coordination et responsables de pôle : l'équipe et l'organigramme d'INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/equipe.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Notre équipe — INFOTELCOM"><meta name="twitter:description" content="Fondateurs, coordination et responsables de pôle : l'équipe et l'organigramme d'INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Équipe</span><h1>Les talents <span class="gt">derrière INFOTELCOM</span></h1><p>Quatre fondateurs, une coordination et des responsables de pôle réunis autour d'une même mission.</p></section>
+  <div class="grid3" id="team"></div>
+  <h2 style="text-align:center;margin:3rem 0 1rem">Organigramme général</h2>
+  <div class="panel" style="padding:1rem"><img src="assets/organigramme.png" alt="Organigramme général d'INFOTELCOM : collège des fondateurs, coordination et quatre directions" style="width:100%;height:auto;border-radius:12px;background:#fff"></div>
+  <p class="note" style="text-align:center;margin:1rem 0 3rem">Les équipes et postes non encore pourvus seront constitués au fur et à mesure du développement d'INFOTELCOM. <a href="carrieres.html" style="color:var(--cyan)">Voir les carrières</a></p>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('equipe.html');const {$,$$,esc}=IT;
+const M=[["Christ MAWANA", "Administrateur réseau et support technique", "Fondateur", "christ"], ["Juvel Merveil NGALIKO", "Développeur et analyste bases de données", "Fondateur", "juvel"], ["Albert Isaac MAYELE", "Expert cybersécurité", "Fondateur", "albert"], ["Alpha Divine KIHOUASSAMO", "Transformation digitale et design", "Fondatrice", "alpha"], ["Shalom EL-NATHAN", "Coordination et supervision de l'ensemble des activités", "Coordination", "shalom"], ["Alfred MPIO", "Expert comptable et community manager", "Responsable de pôle", ""], ["Marlène", "Communication, relations partenariales et entreprises", "Responsable de pôle", "marlene"]];
+function draw(M){$('#team').innerHTML=M.map(m=>{const ph=IT.safeUrl(m[3])||(m[3]&&/^assets\//.test(m[3])?m[3]:'');return '<article class="panel member">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(m[0])+'" loading="lazy">':'<div class="av">'+esc(m[0].split(' ').map(w=>w[0]).join('').slice(0,2))+'</div>')+'<span class="pill">'+esc(m[2]||'')+'</span><h3 style="margin:.5rem 0 .3rem">'+esc(m[0])+'</h3><p style="font-size:.88rem;color:var(--txt2)">'+esc(m[1]||'')+'</p></article>'}).join('')}
+draw(M.map(m=>[m[0],m[1],m[2],m[3]?'assets/team/p_'+m[3]+'.png':'']));
+if(IT.sb)IT.sb.from('team_members').select('full_name,job,role_label,photo_url').eq('published',true).order('sort').then(r=>{if(r.data&&r.data.length)draw(r.data.map(x=>[x.full_name,x.job,x.role_label,x.photo_url]))}).catch(()=>{});
+</script>
+</body>
+</html>

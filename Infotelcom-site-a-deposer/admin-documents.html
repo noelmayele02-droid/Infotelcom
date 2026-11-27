@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Générateur de documents — INFOTELCOM Admin</title>
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+<style>
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0}
+table.l{width:100%;border-collapse:collapse;font-size:.84rem}table.l th,table.l td{padding:.6rem .7rem;border-bottom:1px solid var(--border2);text-align:left}
+.tw{overflow-x:auto}.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.5rem;margin-bottom:.5rem}
+@media(max-width:700px){.row{grid-template-columns:1fr 1fr}}
+/* ── Feuille imprimable ── */
+#ov{position:fixed;inset:0;z-index:300;background:rgba(2,6,18,.75);overflow:auto;padding:1rem;display:none}
+#ov.on{display:block}
+.bar{position:sticky;top:0;display:flex;gap:.6rem;justify-content:center;margin-bottom:1rem;z-index:2}
+#paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#1B2540;padding:16mm 18mm 14mm;font-family:Calibri,Inter,Arial,sans-serif;font-size:10.5pt;line-height:1.5;position:relative;box-shadow:0 10px 50px rgba(0,0,0,.4)}
+#paper *{box-sizing:border-box}
+.p-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0B63F6;padding-bottom:5mm;margin-bottom:8mm}
+.p-hd img{height:17mm}.p-id{text-align:right;font-size:8.5pt;color:#5B6785}.p-id b{display:block;font-family:Cambria,serif;font-size:16pt;color:#0A1230}
+.p-t{font-family:Cambria,serif;font-size:24pt;font-weight:700;color:#0A1230;text-align:center;margin:2mm 0 1mm;text-transform:uppercase;letter-spacing:.02em}
+.p-n{text-align:center;color:#5B6785;margin-bottom:8mm}
+.p-box{background:#EEF3FB;border-radius:8px;padding:4mm 5mm;margin-bottom:6mm}
+.p-box h4{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#0B63F6;margin-bottom:1mm}
+.p-tb{width:100%;border-collapse:collapse;margin:4mm 0}.p-tb th{background:#0A1230;color:#fff;text-align:left;padding:2.5mm 3mm;font-size:9pt}.p-tb td{padding:2.5mm 3mm;border-bottom:1px solid #DCE5F4}.p-tb .r{text-align:right}
+.p-tot{margin-left:auto;width:70mm;background:#0A1230;color:#fff;border-radius:8px;padding:3mm 5mm;display:flex;justify-content:space-between;font-weight:700;font-size:12pt}
+.p-kv{display:grid;grid-template-columns:48mm 1fr;border:1px solid #DCE5F4;margin:4mm 0}.p-kv div{padding:2.5mm 3.5mm;border-bottom:1px solid #DCE5F4}.p-kv div:nth-child(odd){background:#EEF3FB;font-weight:700;color:#0A1230}
+.p-sig{display:flex;justify-content:space-between;margin-top:14mm}.p-sig div{width:70mm;text-align:center;font-weight:700;color:#0A1230}.p-sig i{display:block;height:24mm;border-bottom:1px dashed #9AA8C7;font-weight:400;font-size:8pt;color:#8A96B5;padding-top:1mm}
+.p-ft{position:absolute;left:18mm;right:18mm;bottom:10mm;border-top:1px solid #DCE5F4;padding-top:2mm;text-align:center;font-size:8pt;color:#5B6785}
+.p-stamp{position:absolute;right:20mm;top:75mm;border:3px solid #0B9B55;color:#0B9B55;border-radius:6px;padding:1mm 5mm;font-weight:800;font-size:18pt;transform:rotate(-10deg);letter-spacing:.1em;opacity:.8}
+@media print{body *{visibility:hidden}#ov,#ov *{visibility:visible}#ov{position:static;background:none;padding:0;overflow:visible}.bar{display:none}#paper{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:0;page-break-after:avoid}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero" style="padding-bottom:0"><span class="tag">Administration</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Générateur de <span class="gt">documents</span></h1><p>Reçus, factures et attestations numérotés, prêts à imprimer ou à enregistrer en PDF.</p></section>
+  <div id="gate" class="panel" style="max-width:520px;margin:2rem auto;text-align:center">Vérification de l'accès…</div>
+  <div id="app" hidden>
+    <div class="tabs" id="tabs"></div>
+    <form class="panel" id="f" novalidate>
+      <div class="frow" id="fromOrder"><label for="ord">Préremplir depuis une commande payée (facultatif)</label><select id="ord"><option value="">— Saisie manuelle —</option></select></div>
+      <div id="fields"></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn btn-p" type="submit" id="go">Générer le document</button>
+    </form>
+    <h3 style="margin:2rem 0 .8rem">Documents émis</h3>
+    <div class="tw"><table class="l"><thead><tr><th>N°</th><th>Type</th><th>Client</th><th>Montant</th><th>Date</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</main>
+<div id="it-footer"></div>
+<div id="ov"><div class="bar"><button class="btn btn-p" id="prt">🖨 Imprimer / Enregistrer en PDF</button><button class="btn" id="cls">Fermer</button></div><div id="paper"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/entreprise.js"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('');const {$,$$,esc}=IT;const E=window.ENTREPRISE||{};
+const money=n=>new Intl.NumberFormat('fr-FR').format(Math.round(n)).replace(/ | /g,' ')+' FCFA';
+const dfr=v=>v?new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+const today=()=>new Date().toISOString().slice(0,10);
+const TYPES={
+ recu:{label:'🧾 Reçu de paiement',f:[['client','Reçu de (nom du client) *','text'],['email','E-mail','email'],['designation','Objet du paiement *','text'],['amount','Montant (FCFA) *','number'],['mode','Moyen de paiement','select',['MTN Mobile Money','Airtel Money','Virement bancaire','Carte bancaire','Espèces']],['ref','Référence de commande / transaction','text'],['date','Date du paiement','date']]},
+ facture:{label:'📄 Facture',f:[['client','Client *','text'],['adresse','Adresse / contact du client','text'],['lines','Lignes (désignation, quantité, prix unitaire) *','lines'],['date','Date de la facture','date'],['echeance','Échéance (facultatif)','date'],['ref','Référence (commande, devis)','text'],['note','Note (facultatif)','text']]},
+ attestation:{label:'🎓 Attestation de formation',f:[['client','Nom et prénom du participant *','text'],['naissance','Né(e) le / à (facultatif)','text'],['formation','Intitulé de la formation *','text'],['duree','Durée *','text'],['debut','Début','date'],['fin','Fin','date'],['modalite','Modalité','select',['Présentiel','En ligne','Hybride']],['resultat','Résultat','select',['Formation suivie avec succès','Participation à la formation','Formation validée avec mention']]]},
+ atelier:{label:'🛠 Attestation d\'atelier',f:[['client','Nom et prénom du participant *','text'],['formation','Intitulé de l\'atelier *','text'],['duree','Durée','text'],['debut','Date de l\'atelier','date'],['modalite','Modalité','select',['Présentiel','En ligne','Hybride']]]}
+};
+let type='recu',DOCS=[],ORD=[];
+const say=(t,k)=>{const m=$('#msg');m.className='msg '+(k||'');m.textContent=t||''};
+function fieldHtml(x){const [id,lab,kind,opts]=x;let c;
+  if(kind==='select')c='<select id="d_'+id+'">'+opts.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>';
+  else if(kind==='lines')c='<div id="lines"></div><button type="button" class="btn" id="addL">+ Ajouter une ligne</button>';
+  else c='<input id="d_'+id+'" type="'+kind+'" maxlength="200"'+(kind==='date'&&id!=='echeance'?' value="'+today()+'"':'')+(kind==='number'?' min="0" step="1"':'')+'>';
+  return '<div class="frow"><label>'+esc(lab)+'</label>'+c+'</div>'}
+function drawForm(){
+  $('#tabs').innerHTML=Object.keys(TYPES).map(k=>'<button type="button" class="chip'+(k===type?' on':'')+'" data-k="'+k+'">'+TYPES[k].label+'</button>').join('');
+  $('#fields').innerHTML=TYPES[type].f.map(fieldHtml).join('');$('#fromOrder').hidden=!(type==='recu'||type==='facture'||type==='attestation'||type==='atelier');
+  if(type==='facture'){addLine();$('#addL').onclick=()=>addLine()}
+  say('');
+}
+function addLine(d,q,p){const w=document.createElement('div');w.className='row';w.innerHTML='<input placeholder="Désignation" class="ld" maxlength="160" value="'+esc(d||'')+'"><input class="lq" type="number" min="1" value="'+(q||1)+'" placeholder="Qté"><input class="lp" type="number" min="0" value="'+(p||'')+'" placeholder="Prix unitaire"><button type="button" class="btn ic" aria-label="Supprimer">✕</button>';w.querySelector('button').onclick=()=>{if($$('#lines .row').length>1)w.remove()};$('#lines').appendChild(w)}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){type=b.dataset.k;drawForm();fillOrd()}};
+function val(id){const e=$('#d_'+id);return e?e.value.trim():''}
+function fillOrd(){
+  $('#ord').innerHTML='<option value="">— Saisie manuelle —</option>'+ORD.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.reference+' · '+o.customer_name+' · '+o.item_title)+'</option>').join('')}
+$('#ord').onchange=()=>{const o=ORD.find(x=>x.id===$('#ord').value);if(!o)return;
+  const set=(i,v)=>{const e=$('#d_'+i);if(e&&v!=null)e.value=v};
+  set('client',o.customer_name);set('email',o.customer_email);set('ref',o.reference);
+  if(type==='recu'){set('designation',o.item_title);set('amount',o.amount);set('mode',{mtn_momo:'MTN Mobile Money',airtel_money:'Airtel Money',virement:'Virement bancaire',carte:'Carte bancaire',paypal:'PayPal'}[o.method]||'MTN Mobile Money');if(o.paid_at)set('date',o.paid_at.slice(0,10))}
+  if(type==='facture'){$('#lines').innerHTML='';addLine(o.item_title,1,o.amount);set('adresse',[o.customer_email,o.customer_phone].filter(Boolean).join(' · '))}
+  if(type==='attestation'||type==='atelier')set('formation',o.item_title)};
+
+/* ── Mise en page du document ── */
+function head(num){return '<div class="p-hd"><div><img src="assets/logo.png" alt=""></div><div class="p-id"><b>'+esc(E.nom||'INFOTELCOM')+'</b>'+esc(E.slogan||'')+(E.formeJuridique?'<br>'+esc(E.formeJuridique):'')+(E.adresse?'<br>'+esc(E.adresse):'')+(E.rccm?'<br>RCCM : '+esc(E.rccm):'')+(E.niu?'<br>NIU : '+esc(E.niu):'')+'</div></div>'}
+function foot(){return '<div class="p-ft">'+esc([E.email,E.telephones,E.site].filter(Boolean).join(' · '))+(E.mentionFacture&&type==='facture'?'<br>'+esc(E.mentionFacture):'')+'</div>'}
+function sign(){return '<div class="p-sig"><div><i></i>Le client</div><div><i>Signature et cachet</i>'+esc(E.fonctionRepresentant||'La Direction')+(E.representant?'<br><span style="font-weight:400">'+esc(E.representant)+'</span>':'')+'</div></div>'}
+function render(doc){const t=doc.type,d=doc.data,num=doc.numero,x=esc;let h=head(num);
+  if(t==='recu'){h+='<div class="p-t">Reçu de paiement</div><div class="p-n">N° '+x(num)+' · '+x(E.ville||'')+', le '+x(dfr(d.date||doc.created_at))+'</div>'+
+   '<div class="p-box"><h4>Reçu de</h4><b>'+x(d.client)+'</b>'+(d.email?'<br>'+x(d.email):'')+'</div>'+
+   '<table class="p-tb"><tr><th>Objet</th><th class="r">Montant</th></tr><tr><td>'+x(d.designation)+(d.ref?'<br><small>Référence : '+x(d.ref)+'</small>':'')+'</td><td class="r">'+money(d.amount)+'</td></tr></table>'+
+   '<div class="p-tot"><span>Total reçu</span><span>'+money(d.amount)+'</span></div>'+
+   '<div class="p-kv"><div>Moyen de paiement</div><div>'+x(d.mode||'')+'</div><div>Date</div><div>'+x(dfr(d.date))+'</div></div>'+
+   '<p>Nous accusons réception de la somme de <b>'+money(d.amount)+'</b> versée par <b>'+x(d.client)+'</b> au titre de : '+x(d.designation)+'.</p>'+sign()+'<div class="p-stamp">PAYÉ</div>';}
+  else if(t==='facture'){let tot=0;const rows=(d.lines||[]).map(l=>{const s=l.q*l.p;tot+=s;return '<tr><td>'+x(l.d)+'</td><td class="r">'+l.q+'</td><td class="r">'+money(l.p)+'</td><td class="r">'+money(s)+'</td></tr>'}).join('');
+   h+='<div class="p-t">Facture</div><div class="p-n">N° '+x(num)+' · '+x(E.ville||'')+', le '+x(dfr(d.date||doc.created_at))+(d.ref?' · Réf. '+x(d.ref):'')+'</div>'+
+   '<div class="p-box"><h4>Facturé à</h4><b>'+x(d.client)+'</b>'+(d.adresse?'<br>'+x(d.adresse):'')+'</div>'+
+   '<table class="p-tb"><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Total</th></tr>'+rows+'</table>'+
+   '<div class="p-tot"><span>Total à payer</span><span>'+money(tot)+'</span></div>'+
+   (d.echeance?'<p style="margin-top:5mm">Échéance : <b>'+x(dfr(d.echeance))+'</b></p>':'')+(d.note?'<p>'+x(d.note)+'</p>':'')+
+   '<p style="margin-top:5mm;font-size:9.5pt;color:#5B6785">Paiement par Mobile Money, virement ou carte. Indiquer le numéro de facture '+x(num)+' comme motif.</p>'+sign();}
+  else{const ate=t==='atelier';
+   h+='<div class="p-t">'+(ate?'Attestation de participation':'Attestation de formation')+'</div><div class="p-n">N° '+x(num)+'</div>'+
+   '<p style="margin-bottom:4mm">Nous soussignés, <b>'+x(E.nom||'INFOTELCOM')+'</b>, attestons que :</p>'+
+   '<div class="p-kv"><div>Nom et prénom</div><div><b>'+x(d.client)+'</b></div>'+(d.naissance?'<div>Né(e) le / à</div><div>'+x(d.naissance)+'</div>':'')+'<div>'+(ate?'A participé à l\'atelier':'A suivi la formation')+'</div><div><b>'+x(d.formation)+'</b></div>'+(d.duree?'<div>Durée</div><div>'+x(d.duree)+'</div>':'')+
+   (ate?(d.debut?'<div>Date</div><div>'+x(dfr(d.debut))+'</div>':''):(d.debut||d.fin?'<div>Période</div><div>'+(d.debut?'du '+x(dfr(d.debut)):'')+(d.fin?' au '+x(dfr(d.fin)):'')+'</div>':''))+
+   '<div>Modalité</div><div>'+x(d.modalite||'')+'</div>'+(ate?'':'<div>Résultat</div><div>'+x(d.resultat||'')+'</div>')+'</div>'+
+   '<p style="margin-top:6mm">La présente attestation est délivrée à l\'intéressé(e) pour servir et valoir ce que de droit.</p><p>Fait à '+x(E.ville||'')+', le '+x(dfr(doc.created_at))+'.</p>'+sign().replace('Le client','Le participant');}
+  return h+foot()}
+function show(doc){$('#paper').innerHTML=render(doc);$('#ov').classList.add('on');$('#ov').scrollTop=0}
+$('#cls').onclick=()=>$('#ov').classList.remove('on');$('#prt').onclick=()=>window.print();
+
+/* ── Création ── */
+function collect(){
+  const need=(c,m)=>{if(!c)throw new Error(m)};
+  if(type==='recu'){const a=+val('amount');need(val('client'),'Nom du client requis.');need(val('designation'),'Objet requis.');need(a>0,'Montant invalide.');return {client:val('client'),email:val('email'),designation:val('designation'),amount:a,mode:val('mode'),ref:val('ref'),date:val('date')}}
+  if(type==='facture'){const lines=$$('#lines .row').map(r=>({d:r.querySelector('.ld').value.trim(),q:Math.max(1,+r.querySelector('.lq').value||1),p:Math.max(0,+r.querySelector('.lp').value||0)})).filter(l=>l.d);need(val('client'),'Client requis.');need(lines.length,'Ajoutez au moins une ligne.');return {client:val('client'),adresse:val('adresse'),lines,date:val('date'),echeance:val('echeance'),ref:val('ref'),note:val('note')}}
+  need(val('client'),'Nom du participant requis.');need(val('formation'),'Intitulé requis.');
+  if(type==='attestation')need(val('duree'),'Durée requise.');
+  return {client:val('client'),naissance:val('naissance'),formation:val('formation'),duree:val('duree'),debut:val('debut'),fin:val('fin'),modalite:val('modalite'),resultat:val('resultat')}}
+$('#f').onsubmit=async e=>{e.preventDefault();let data;try{data=collect()}catch(x){say(x.message,'err');return}
+  const b=$('#go');b.disabled=true;say('Génération…');
+  try{
+    const n=await IT.sb.rpc('next_doc_number',{p_type:type});if(n.error||!n.data)throw new Error(n.error?n.error.message:'numérotation indisponible');
+    const amount=type==='recu'?data.amount:type==='facture'?data.lines.reduce((s,l)=>s+l.q*l.p,0):null;
+    const u=await IT.user();
+    const row={numero:n.data,type,client_name:data.client,amount,data,created_by:u?u.id:null};
+    const r=await IT.sb.from('documents_emis').insert(row);if(r.error)throw new Error(r.error.message);
+    say('✅ Document '+n.data+' créé.','ok');show({...row,created_at:new Date().toISOString()});load();
+  }catch(x){say('❌ '+x.message+' (le fichier supabase-admin-space.sql a-t-il été exécuté ?)','err')}
+  b.disabled=false};
+const TL={recu:'Reçu',facture:'Facture',attestation:'Attestation',atelier:'Atelier'};
+async function load(){
+  const r=await IT.sb.from('documents_emis').select('*').order('created_at',{ascending:false}).limit(200);DOCS=r.data||[];
+  $('#rows').innerHTML=DOCS.map(d=>'<tr><td><b>'+esc(d.numero)+'</b></td><td>'+esc(TL[d.type]||d.type)+'</td><td>'+esc(d.client_name||'')+'</td><td>'+(d.amount!=null?money(d.amount):'—')+'</td><td>'+esc(dfr(d.created_at))+'</td><td><button class="btn" data-o="'+esc(d.id)+'">Rouvrir / imprimer</button></td></tr>').join('')||'<tr><td colspan="6">Aucun document émis pour le moment.</td></tr>'}
+$('#rows').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const d=DOCS.find(x=>x.id===b.dataset.o);if(d){type=d.type;show(d)}};
+(async()=>{
+  const u=await IT.user();
+  if(!u){$('#gate').innerHTML='Connexion requise.<br><br><a class="btn btn-p" href="admin-login.html">Se connecter en administrateur</a>';return}
+  if(!await IT.isAdmin(u)){$('#gate').innerHTML='Accès réservé aux administrateurs.<br><br><a class="btn" href="index.html">Retour au site</a>';return}
+  $('#gate').hidden=true;$('#app').hidden=false;
+  const c=await IT.sb.from('commandes').select('*').eq('status','paye').order('paid_at',{ascending:false}).limit(100);ORD=c.data||[];
+  drawForm();fillOrd();load();
+  const qo=new URLSearchParams(location.search).get('order');
+  if(qo){let o=ORD.find(x=>x.reference===qo);if(!o){const r=await IT.sb.from('commandes').select('*').eq('reference',qo).maybeSingle();o=r.data;if(o){ORD.unshift(o);fillOrd()}}
+    if(o){$('#ord').value=o.id;$('#ord').onchange();IT.toast('Commande '+qo+' chargée : vérifiez puis générez le reçu')}}
+})();
+</script>
+</body>
+</html>

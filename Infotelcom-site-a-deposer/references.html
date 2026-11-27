@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nos références — INFOTELCOM</title>
+<meta name="description" content="Les réalisations d'INFOTELCOM : sites web, applications mobiles, cybersécurité, IA et outils métier.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/references.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Nos références — INFOTELCOM"><meta property="og:description" content="Sites, applications mobiles, cybersécurité, IA et outils métier réalisés par INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/references.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nos références — INFOTELCOM"><meta name="twitter:description" content="Sites, applications mobiles, cybersécurité, IA et outils métier réalisés par INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Références</span><h1>Nos <span class="gt">réalisations</span></h1>
+    <p>Sites, applications, outils de sécurité et projets d'IA conçus par INFOTELCOM. Plus de 50 autres projets sont confidentiels.</p></section>
+  <div class="stat" id="stat"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+  <div class="grid3" id="list"></div>
+  <p class="note" style="text-align:center;margin:2rem 0">Un projet en tête ? <a href="devis.html" style="color:var(--cyan)">Demandez un devis</a> ou <a href="partenaire.html" style="color:var(--cyan)">devenez partenaire</a>.</p>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/references.js"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('references.html');const {$,$$,esc}=IT;
+let R=window.REFERENCES||[];const cats=['Toutes',...Array.from(new Set(R.map(r=>r.c)))];let cur='Toutes';
+const ico={'Web':'🌐','Mobile':'📱','Cybersécurité':'🛡️','IA & Data':'🧠','Outils & SaaS':'🧩'};
+const cls=c=>'cv-'+c.split(' ')[0];
+$('#stat').innerHTML='<div class="panel"><b>'+R.length+'</b><small>projets présentés</small></div><div class="panel"><b>69</b><small>dépôts au total</small></div><div class="panel"><b>'+(cats.length-1)+'</b><small>domaines</small></div><div class="panel"><b>3</b><small>pays touchés</small></div>';
+function draw(){
+  $('#chips').innerHTML=cats.map(c=>'<button type="button" class="chip" aria-pressed="'+(c===cur)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
+  const L=R.filter(r=>cur==='Toutes'||r.c===cur).sort((a,b)=>(b.star-a.star));
+  $('#list').innerHTML=L.map(r=>{const img=IT.safeUrl(r.img),u=IT.safeUrl(r.url),g=IT.safeUrl(r.repo);
+    return '<article class="panel"><div class="cover '+cls(r.c)+'"'+(img?' style="background-image:url(\''+esc(img)+'\')"':'')+' role="img" aria-label="'+esc(r.t)+'">'+(img?'':(ico[r.c]||'💡'))+'</div>'+
+      '<span class="pill">'+esc(r.c)+'</span><h3 style="margin:.5rem 0 .3rem">'+esc(r.t)+'</h3><p style="font-size:.88rem;color:var(--txt2)">'+esc(r.d)+'</p>'+
+      '<div class="tags">'+(r.tags||[]).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+      '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">'+(u?'<a class="btn btn-p" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Voir le projet</a>':'')+(g?'<a class="btn" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">GitHub</a>':'')+'</div></article>'}).join('')||'<div class="note">Aucun projet.</div>';
+}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cur=b.dataset.c;draw()};
+draw();
+if(IT.sb)IT.sb.from('realisations').select('*').eq('published',true).order('sort').then(x=>{if(x.data&&x.data.length){R=x.data.map(a=>({t:a.title,c:a.category,d:a.description||'',url:a.url||'',repo:a.repo||'',img:a.img||'',tags:(a.tags||'').split(',').map(s=>s.trim()).filter(Boolean),star:a.star}));cats.length=0;['Toutes',...Array.from(new Set(R.map(r=>r.c)))].forEach(c=>cats.push(c));cur='Toutes';draw()}}).catch(()=>{});
+</script>
+</body>
+</html>

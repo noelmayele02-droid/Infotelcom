@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recherche — INFOTELCOM</title>
+<meta name="description" content="Recherchez dans nos références, articles, formations et ateliers.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/recherche.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Recherche — INFOTELCOM"><meta property="og:description" content="Recherchez dans nos références, articles, formations et ateliers."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/recherche.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Recherche — INFOTELCOM"><meta name="twitter:description" content="Recherchez dans nos références, articles, formations et ateliers."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero"><span class="tag">Recherche</span><h1>Rechercher sur <span class="gt">INFOTELCOM</span></h1><p>Références, blog, formations et ateliers.</p></section>
+  <form class="panel narrow" id="sf" role="search" style="margin:0 auto 1.5rem;max-width:680px"><div class="it-news-r" style="max-width:none"><input id="q" type="search" maxlength="80" placeholder="Ex. cybersécurité, Flutter, atelier…" aria-label="Rechercher"><button class="btn btn-p" type="submit">Rechercher</button></div></form>
+  <div id="out" style="max-width:760px;margin:0 auto 3rem" aria-live="polite"></div>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('recherche.html');const {$,$$,esc}=IT;
+
+const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const clean=q=>q.replace(/[%,()*\\]/g,' ').trim().slice(0,60);
+async function go(q){q=clean(q);const o=$('#out');if(q.length<2){o.innerHTML='<p class="note">Saisissez au moins 2 caractères.</p>';return}
+  if(!IT.sb){o.innerHTML='<p class="note">Recherche indisponible.</p>';return}
+  o.textContent='Recherche…';const p='%'+q+'%';const safe=async f=>{try{const r=await f;return r.data||[]}catch(e){return[]}};
+  const [R,B,F,A]=await Promise.all([
+   safe(IT.sb.from('realisations').select('title,description,category,url').eq('published',true).or('title.ilike.'+p+',description.ilike.'+p+',tags.ilike.'+p).limit(8)),
+   safe(IT.sb.from('posts').select('title,slug,excerpt').eq('status','publie').or('title.ilike.'+p+',excerpt.ilike.'+p+',content.ilike.'+p).limit(8)),
+   safe(IT.sb.from('formations').select('id,title,description,category').eq('status','published').or('title.ilike.'+p+',description.ilike.'+p+',category.ilike.'+p).limit(8)),
+   safe(IT.sb.from('ateliers').select('title,description,starts_at').eq('status','published').or('title.ilike.'+p+',description.ilike.'+p).limit(8))]);
+  const card=(k,t,d,h)=>'<a class="panel res" href="'+esc(h)+'"><small>'+k+'</small><h3 style="font-size:1rem;margin-top:.2rem">'+esc(t)+'</h3>'+(d?'<p>'+esc(String(d).slice(0,150))+'</p>':'')+'</a>';
+  const all=[].concat(R.map(x=>card('Référence',x.title,x.description,'references.html')),B.map(x=>card('Blog',x.title,x.excerpt,'blog.html?a='+encodeURIComponent(x.slug))),F.map(x=>card('Formation',x.title,x.description||x.category,'index.html#formations')),A.map(x=>card('Atelier',x.title,x.description,'ateliers.html')));
+  o.innerHTML=all.length?'<p class="note" style="margin-bottom:.8rem">'+all.length+' résultat(s) pour « '+esc(q)+' »</p>'+all.join(''):'<p class="note">Aucun résultat pour « '+esc(q)+' ». Essayez un autre mot, ou <a href="devis.html">décrivez-nous votre besoin</a>.</p>'}
+$('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value;history.replaceState(null,'','?q='+encodeURIComponent(q));go(q)};
+const q0=new URLSearchParams(location.search).get('q');if(q0){$('#q').value=q0;go(q0)}
+</script>
+</body>
+</html>

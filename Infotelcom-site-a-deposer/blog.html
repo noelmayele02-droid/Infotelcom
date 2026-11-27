@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog et actualités — INFOTELCOM</title>
+<meta name="description" content="Cybersécurité, formations, annonces : les articles de l'équipe INFOTELCOM.">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://infotelcom-congo-brazza.netlify.app/blog.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="INFOTELCOM"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Blog et actualités — INFOTELCOM"><meta property="og:description" content="Cybersécurité, numérique, formations et annonces de l'équipe INFOTELCOM."><meta property="og:url" content="https://infotelcom-congo-brazza.netlify.app/blog.html">
+<meta property="og:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Blog et actualités — INFOTELCOM"><meta name="twitter:description" content="Cybersécurité, numérique, formations et annonces de l'équipe INFOTELCOM."><meta name="twitter:image" content="https://infotelcom-congo-brazza.netlify.app/assets/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <div id="head"><section class="hero"><span class="tag">Blog</span><h1>Actualités <span class="gt">INFOTELCOM</span></h1><p>Cybersécurité, numérique, formations et annonces.</p></section>
+  <div class="chips" id="chips"></div></div>
+  <div class="grid3" id="list"><div class="note">Chargement…</div></div>
+  <article class="article" id="art" hidden></article>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('blog.html');const {$,$$,esc}=IT;
+const params=new URLSearchParams(location.search),slug=params.get('a');
+const fd=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+function md(t){const e=esc(t);return e.split(/\n{2,}/).map(p=>{p=p.trim();if(/^## /.test(p))return '<h2>'+p.slice(3)+'</h2>';return '<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>'}).join('')}
+(async()=>{let rows=[];if(IT.sb){try{const r=await IT.sb.from('posts').select('*').eq('status','publie').order('published_at',{ascending:false});rows=r.data||[]}catch(e){}}
+ if(slug){const p=rows.find(x=>x.slug===slug);$('#head').hidden=true;$('#list').hidden=true;const a=$('#art');a.hidden=false;
+   if(!p){a.innerHTML='<div class="note" style="margin:3rem 0">Article introuvable. <a href="blog.html" style="color:var(--cyan)">Retour au blog</a></div>';return}
+   document.title=p.title+' — INFOTELCOM';IT.ld({'@context':'https://schema.org','@type':'BlogPosting',headline:p.title,datePublished:p.published_at,description:p.excerpt||'',image:p.cover_url||undefined,author:{'@type':'Organization',name:'INFOTELCOM'},publisher:{'@type':'Organization',name:'INFOTELCOM',logo:{'@type':'ImageObject',url:location.origin+'/assets/logo.png'}},mainEntityOfPage:location.href});const img=IT.safeUrl(p.cover_url);
+   a.innerHTML='<p style="margin-top:2rem"><a href="blog.html" style="color:var(--cyan)">← Tous les articles</a></p><span class="pill">'+esc(p.category||'')+'</span><h1 style="margin:.6rem 0">'+esc(p.title)+'</h1><div style="color:var(--txt3);font-size:.85rem">'+fd(p.published_at)+'</div>'+(img?'<img src="'+esc(img)+'" alt="" style="margin-top:1rem">':'')+md(p.content)+'<p style="margin:2rem 0 3rem"><a class="btn btn-p" href="'+IT.waLink('Bonjour INFOTELCOM, à propos de votre article : '+p.title)+'" target="_blank" rel="noopener noreferrer">Nous écrire</a></p>';return}
+ const cats=['Tous',...Array.from(new Set(rows.map(r=>r.category).filter(Boolean)))];let cur='Tous';
+ const draw=()=>{$('#chips').innerHTML=cats.map(c=>'<button type="button" class="chip" aria-pressed="'+(c===cur)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
+   const L=rows.filter(r=>cur==='Tous'||r.category===cur);
+   $('#list').innerHTML=L.length?L.map(p=>{const img=IT.safeUrl(p.cover_url);return '<a class="panel" href="blog.html?a='+encodeURIComponent(p.slug)+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:.8rem">':'')+'<span class="pill">'+esc(p.category||'')+'</span><h3 style="margin:.5rem 0">'+esc(p.title)+'</h3><p style="font-size:.88rem;color:var(--txt2)">'+esc(p.excerpt||'')+'</p><small style="color:var(--txt3)">'+fd(p.published_at)+'</small></a>'}).join(''):'<div class="note" style="grid-column:1/-1;text-align:center">Aucun article pour le moment.</div>'};
+ $('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cur=b.dataset.c;draw()}};draw();
+})();
+</script>
+</body>
+</html>

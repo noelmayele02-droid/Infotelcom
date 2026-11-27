@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon espace — INFOTELCOM</title>
+<meta name="description" content="Votre espace INFOTELCOM : commandes, formations, ateliers et certificats avec QR code.">
+<meta name="theme-color" content="#030712">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<script>try{var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/it.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+<div id="it-header"></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero" style="padding-bottom:0"><span class="tag">Mon espace</span><h1>Mon <span class="gt">espace apprenant</span></h1><p id="hi">Chargement…</p></section>
+  <div id="gate" class="panel" hidden style="max-width:520px;margin:2rem auto;text-align:center"><p>Connectez-vous pour voir vos commandes, vos formations et vos certificats.</p><p style="margin-top:1rem"><a class="btn btn-p" id="lg" href="auth.html">Se connecter</a></p></div>
+  <div id="app" hidden>
+    <div class="stat" id="stat"></div>
+    <h3 style="margin:1.6rem 0 .8rem">Mes commandes</h3><div class="panel tw"><table class="l"><thead><tr><th>Référence</th><th>Article</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead><tbody id="ord"></tbody></table></div>
+    <h3 style="margin:1.6rem 0 .8rem">Mes formations</h3><div class="grid3" id="forms"></div>
+    <h3 style="margin:1.6rem 0 .8rem">Mes ateliers</h3><div class="panel tw"><table class="l"><thead><tr><th>Atelier</th><th>Date</th></tr></thead><tbody id="ate"></tbody></table></div>
+    <h3 style="margin:1.6rem 0 .8rem">Parrainage</h3><div class="panel" id="parr"><p class="note">Chargement…</p></div>
+    <h3 style="margin:1.6rem 0 .8rem">Mes certificats</h3><div class="grid3" id="certs"></div>
+    <p class="note" style="margin:2rem 0 3rem">Besoin d'aide ? <a href="#" id="help" style="color:var(--cyan)">Écrire sur WhatsApp</a> · <a href="dashboard-user.html" style="color:var(--cyan)">Ouvrir mon tableau de bord complet</a></p>
+  </div>
+</main>
+<div id="it-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/it.js"></script>
+<script>
+IT.chrome('espace.html');const {$,$$,esc}=IT;
+const money=n=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA';const fd=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const ST={en_attente:['En attente',''],paye:['Payée','ok'],refuse:['Refusée','err'],rembourse:['Remboursée',''],annule:['Annulée','err']};
+function qr(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(4,2)}catch(e){return ''}}
+(async()=>{const u=await IT.user();
+  if(!u){$('#hi').textContent='Vous n\'êtes pas connecté.';$('#gate').hidden=false;$('#lg').href=IT.loginUrl();return}
+  $('#hi').textContent='Connecté : '+u.email;$('#app').hidden=false;$('#help').href=IT.waLink('Bonjour INFOTELCOM, j\'ai une question sur mon espace. ('+u.email+')');
+  const q=(p)=>p.then(r=>r.data||[]).catch(()=>[]);
+  const [orders,ins,ate,certs]=await Promise.all([
+    q(IT.sb.from('commandes').select('reference,item_title,amount,status,created_at').eq('user_id',u.id).order('created_at',{ascending:false})),
+    q(IT.sb.from('inscriptions').select('formation_title,plan,status,created_at').eq('user_id',u.id).order('created_at',{ascending:false})),
+    q(IT.sb.rpc('my_atelier_registrations')),
+    q(IT.sb.from('certificats').select('numero_certificat,formation_titre,date_obtention,niveau_certification,nom_titulaire').eq('user_id',u.id).order('created_at',{ascending:false}))]);
+  $('#stat').innerHTML='<div class="panel"><b>'+orders.length+'</b><small>commandes</small></div><div class="panel"><b>'+ins.length+'</b><small>formations</small></div><div class="panel"><b>'+ate.length+'</b><small>ateliers</small></div><div class="panel"><b>'+certs.length+'</b><small>certificats</small></div>';
+  $('#ord').innerHTML=orders.map(o=>'<tr><td>'+esc(o.reference)+'</td><td>'+esc(o.item_title)+'</td><td>'+money(o.amount)+'</td><td><span class="pill '+(ST[o.status]||[0,''])[1]+'">'+esc((ST[o.status]||[o.status])[0])+'</span></td><td>'+fd(o.created_at)+'</td></tr>').join('')||'<tr><td colspan="5" style="color:var(--txt3)">Aucune commande. <a href="paiement.html" style="color:var(--cyan)">Voir les offres</a></td></tr>';
+  $('#forms').innerHTML=ins.map(i=>'<div class="panel"><h3>'+esc(i.formation_title||'Formation')+'</h3><p style="color:var(--txt2);font-size:.85rem">Formule : '+esc(i.plan||'—')+'</p><span class="pill">'+esc(i.status||'')+'</span> <small style="color:var(--txt3)">'+fd(i.created_at)+'</small></div>').join('')||'<div class="note">Aucune inscription.</div>';
+  $('#ate').innerHTML=ate.map(a=>'<tr><td>'+esc(a.title)+'</td><td>'+fd(a.starts_at)+'</td></tr>').join('')||'<tr><td colspan="2" style="color:var(--txt3)">Aucun atelier. <a href="ateliers.html" style="color:var(--cyan)">Voir les ateliers</a></td></tr>';
+  const base=location.origin+location.pathname.replace(/[^/]*$/,'')+'verifier.html?n=';
+  $('#certs').innerHTML=certs.map(c=>'<div class="panel" style="text-align:center"><h3>'+esc(c.formation_titre)+'</h3><p style="color:var(--txt2);font-size:.85rem">'+esc(c.niveau_certification||'')+' · '+esc(c.date_obtention)+'</p><img alt="QR code de vérification" width="140" height="140" src="'+qr(base+encodeURIComponent(c.numero_certificat))+'" style="margin:.6rem auto;display:block;border-radius:8px;background:#fff"><small>N° '+esc(c.numero_certificat)+'</small><p style="margin-top:.6rem;display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap"><a class="btn btn-p" href="certificat.html?n='+encodeURIComponent(c.numero_certificat)+'">📄 PDF</a><a class="btn" href="certificat.html?n='+encodeURIComponent(c.numero_certificat)+'">🏅 Badge</a><a class="btn" href="'+base+encodeURIComponent(c.numero_certificat)+'">Vérifier</a></p></div>').join('')||'<div class="note">Aucun certificat pour le moment.</div>';
+  try{const r=await IT.sb.rpc('my_referral_code');const d=r.data;
+    $('#parr').innerHTML=d&&d.ok?'<p>Partagez votre code : vos amis obtiennent <b>'+esc(d.percent)+' %</b> de réduction à l\'inscription.</p><p style="margin:.8rem 0"><span class="pill ok" style="font-size:1.05rem;padding:.4rem .9rem">'+esc(d.code)+'</span> <button class="btn" id="pcp" type="button">📋 Copier</button> <a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="'+IT.waLink('Bonjour ! Utilise mon code '+d.code+' sur INFOTELCOM pour obtenir '+d.percent+' % de réduction : '+location.origin+'/paiement.html')+'">💬 Partager</a></p><p class="note">Utilisé '+esc(d.uses)+' fois.</p>':'<p class="note">Code indisponible pour le moment.</p>';
+    const b=$('#pcp');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(d.code);IT.toast('Code copié')}catch(e){IT.toast('Copie impossible')}}}catch(e){$('#parr').innerHTML='<p class="note">Code indisponible pour le moment.</p>'}
+})();
+</script>
+</body>
+</html>
